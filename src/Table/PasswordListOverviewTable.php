@@ -41,6 +41,8 @@ use Psr\Http\Message\ServerRequestInterface;
 
 class PasswordListOverviewTable implements DataRetrieval
 {
+    public const ID = "password_list_overview";
+
     private readonly ilUIService $ui_service;
     private readonly UIFactory $ui_factory;
     private readonly ServerRequestInterface $request;
@@ -142,7 +144,7 @@ class PasswordListOverviewTable implements DataRetrieval
             $this
         )
             ->withOrder(new Order("created_at", Order::DESC))
-            ->withId("PasswordListOverviewTable")
+            ->withId(self::ID)
             ->withRequest($this->request);
     }
 
