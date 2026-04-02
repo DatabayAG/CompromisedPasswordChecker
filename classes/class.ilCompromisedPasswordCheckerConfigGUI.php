@@ -91,7 +91,7 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
         $this->ctrl->redirectByClass(self::class, PluginConfigCommand::SHOW_SETTINGS->value);
     }
 
-    public function injectTabs(?string $tab_id = null): void
+    public function injectTabs(?string $tab_id = null, ?string $sub_tab_id = null): void
     {
         $this->tabs->clearTargets();
         $this->tabs->setForcePresentationOfSingleTab(true);
@@ -104,6 +104,10 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
 
         if ($tab_id) {
             $this->tabs->activateTab($tab_id);
+        }
+
+        if ($sub_tab_id) {
+            $this->tabs->activateSubTab($sub_tab_id);
         }
     }
 
