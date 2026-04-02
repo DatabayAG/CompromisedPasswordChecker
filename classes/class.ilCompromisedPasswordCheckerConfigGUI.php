@@ -21,6 +21,7 @@ use ILIAS\HTTP\Services;
 use ILIAS\Plugin\CompromisedPasswordChecker\Enum\PluginConfigCommand;
 use ILIAS\Plugin\CompromisedPasswordChecker\Enum\PluginConfigTab;
 use ILIAS\Plugin\CompromisedPasswordChecker\Form\PluginConfigForm;
+use ILIAS\Plugin\CompromisedPasswordChecker\Repository\PasswordListRepository;
 use ILIAS\Plugin\CompromisedPasswordChecker\Utils\UiUtil;
 use ILIAS\Refinery\Factory;
 
@@ -40,6 +41,7 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
     private readonly Services $http;
     private readonly Factory $refinery;
     private readonly ilLanguage $lng;
+    private PasswordListRepository $password_list_repo;
 
     public function __construct()
     {
@@ -54,6 +56,7 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
         $this->lng = $this->dic->language();
 
         $this->plugin = ilCompromisedPasswordCheckerPlugin::getInstance();
+        $this->password_list_repo = PasswordListRepository::getInstance();
     }
 
     public function showSettings(?PluginConfigForm $form = null): void
@@ -99,6 +102,93 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
         $table = new PasswordListOverviewTable();
 
         $this->main_tpl->setContent($table->render());
+    }
+
+    public function showConfirmDeletePasswordList(): void
+    {
+        $post_var = PasswordListOverviewTable::ID . "_id";
+        $password_list_ids = $this->http->wrapper()->query()->retrieve(
+            $post_var,
+            $this->refinery->byTrying([
+                $this->refinery->kindlyTo()->listOf($this->refinery->kindlyTo()->int()),
+                $this->refinery->always([]),
+            ])
+        );
+
+        if ($password_list_ids === []) {
+            $this->ui_util->sendFailure($this->plugin->txt("general.plugin.requiredParameterMissing"), true);
+            $this->ctrl->redirectByClass(self::class, PluginConfigCommand::SHOW_PASSWORD_LIST_OVERVIEW->value);
+        }
+
+        $confirmation = new ilConfirmationGUI();
+        $confirmation->setFormAction(
+            $this->ctrl->getFormActionByClass(
+                self::class,
+                PluginConfigCommand::SHOW_PASSWORD_LIST_OVERVIEW->value
+            )
+        );
+
+        foreach ($password_list_ids as $password_list_id) {
+            $confirmation->addItem($post_var . "[]", (string) $password_list_id, (string) $password_list_id);
+        }
+
+        $confirmation->setHeaderText($this->plugin->txt("config.passwordList.overview.delete.confirm"));
+        $confirmation->setConfirm(
+            $this->lng->txt("confirm"),
+            PluginConfigCommand::DELETE_PASSWORD_LIST->value
+        );
+        $confirmation->setCancel(
+            $this->lng->txt("cancel"),
+            PluginConfigCommand::SHOW_PASSWORD_LIST_OVERVIEW->value,
+        );
+        $this->main_tpl->setContent($confirmation->getHTML());
+    }
+
+    public function deletePasswordList(): void
+    {
+        $post_var = PasswordListOverviewTable::ID . "_id";
+        $password_list_ids = $this->http->wrapper()->post()->retrieve(
+            $post_var,
+            $this->refinery->byTrying([
+                $this->refinery->kindlyTo()->listOf($this->refinery->kindlyTo()->int()),
+                $this->refinery->always([]),
+            ])
+        );
+
+        if ($password_list_ids === []) {
+            $this->ui_util->sendFailure($this->plugin->txt("general.plugin.requiredParameterMissing"), true);
+            $this->ctrl->redirectByClass(self::class, PluginConfigCommand::SHOW_PASSWORD_LIST_OVERVIEW->value);
+        }
+
+        $ids_deleted = [];
+        $ids_not_deleted = [];
+        foreach ($password_list_ids as $password_list_id) {
+            if (!$this->password_list_repo->delete($password_list_id)) {
+                $ids_not_deleted[] = $password_list_id;
+                continue;
+            }
+            $ids_deleted[] = $password_list_id;
+        }
+
+        if ($ids_not_deleted !== []) {
+            $this->ui_util->sendFailure(sprintf(
+                $this->plugin->txt("config.passwordList.overview.delete.failure"),
+                implode("<br>", array_map(static function (int $id): string {
+                    return "<li>$id</li>";
+                }, $ids_not_deleted))
+            ), true);
+        }
+
+        if ($ids_deleted !== []) {
+            $this->ui_util->sendSuccess(sprintf(
+                $this->plugin->txt("config.passwordList.overview.delete.success"),
+                implode("<br>", array_map(static function (int $id): string {
+                    return "<li>$id</li>";
+                }, $ids_deleted))
+            ), true);
+        }
+
+        $this->ctrl->redirectByClass(self::class, PluginConfigCommand::SHOW_PASSWORD_LIST_OVERVIEW->value);
     }
 
     public function injectTabs(?PluginConfigTab $tab_id = null, ?PluginConfigTab $sub_tab_id = null): void

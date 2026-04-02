@@ -108,6 +108,27 @@ class PasswordListRepository
         ) === 1;
     }
 
+    public function exists(int $id): bool
+    {
+        $result = $this->db->queryF(
+            "SELECT 1 AS exist FROM " . self::TABLE_NAME . " WHERE id = %s",
+            [ilDBConstants::T_INTEGER],
+            [$id]
+        );
+
+        return (bool) $this->db->fetchAssoc($result)["exist"];
+    }
+
+    public function delete(int $id): bool
+    {
+        return $this->db->manipulateF(
+            "DELETE FROM " . self::TABLE_NAME
+            . " WHERE id = %s",
+            [ilDBConstants::T_INTEGER],
+            [$id]
+        ) === 1;
+    }
+
     public function getCount(): int
     {
 

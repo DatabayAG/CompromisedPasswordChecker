@@ -13,3 +13,8 @@ config.passwordList.overview.table.id#:#ID
 config.passwordList.overview.table.createdAt#:#Uploaded
 config.passwordList.overview.table.url#:#URL
 config.passwordList.overview.table.active#:#Active
+
+config.passwordList.overview.delete#:#Delete
+config.passwordList.overview.delete.confirm#:#Are you sure you want to delete the following password lists?
+config.passwordList.overview.delete.success#:#The following password lists were deleted: <br><ul>%s</ul>
+config.passwordList.overview.delete.failure#:#The following password lists could not be deleted: <br><ul>%s</ul>

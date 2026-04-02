@@ -26,4 +26,6 @@ enum PluginConfigCommand: string
     case SAVE_SETTINGS = "saveSettings";
 
     case SHOW_PASSWORD_LIST_OVERVIEW = "showPasswordListOverview";
+    case SHOW_CONFIRM_DELETE_PASSWORD_LIST = "showConfirmDeletePasswordList";
+    case DELETE_PASSWORD_LIST = "deletePasswordList";
 }
