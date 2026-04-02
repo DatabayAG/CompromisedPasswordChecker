@@ -139,7 +139,7 @@ class PasswordListOverviewTable implements DataRetrieval
                     $date_format
                 ),
                 "url" => $ui_table->column()->text($this->plugin->txt("config.passwordList.overview.table.url")),
-                "active" => $ui_table->column()->text($this->plugin->txt("config.passwordList.overview.table.active")),
+                "active" => $ui_table->column()->status($this->plugin->txt("config.passwordList.overview.table.active")),
             ],
             $this
         )
