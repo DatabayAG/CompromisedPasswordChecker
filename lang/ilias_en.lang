@@ -5,3 +5,11 @@ general.update.failed#:#Update failed
 general.plugin.settings#:#Plugin Settings
 general.plugin.notActivated#:#Plugin is not active, yet. Please activate it.
 general.plugin.requiredParameterMissing#:#A required parameter could not be found.
+
+config.tab.passwordList.main#:#Password-Lists
+config.tab.passwordList.overview#:#Overview
+
+config.passwordList.overview.table.id#:#ID
+config.passwordList.overview.table.createdAt#:#Uploaded
+config.passwordList.overview.table.url#:#URL
+config.passwordList.overview.table.active#:#Active

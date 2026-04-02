@@ -1,0 +1,173 @@
+<?php
+
+/**
+ * This file is part of ILIAS, a powerful learning management system
+ * published by ILIAS open source e-Learning e.V.
+ * ILIAS is licensed with the GPL-3.0,
+ * see https://www.gnu.org/licenses/gpl-3.0.en.html
+ * You should have received a copy of said license along with the
+ * source code, too.
+ * If this is not the case or you just want to try ILIAS, you'll find
+ * us at:
+ * https://www.ilias.de
+ * https://github.com/ILIAS-eLearning
+ *********************************************************************/
+
+declare(strict_types=1);
+
+namespace ILIAS\Certificate\Overview;
+
+use DateTimeImmutable;
+use DateTimeZone;
+use Generator;
+use ilCalendarSettings;
+use ilCompromisedPasswordCheckerPlugin;
+use ilCtrlInterface;
+use ILIAS\Data\Factory as DataFactory;
+use ILIAS\Data\Order;
+use ILIAS\Data\Range;
+use ILIAS\Plugin\CompromisedPasswordChecker\Model\PasswordList;
+use ILIAS\Plugin\CompromisedPasswordChecker\Repository\PasswordListRepository;
+use ILIAS\UI\Component\Table\Data;
+use ILIAS\UI\Component\Table\DataRetrieval;
+use ILIAS\UI\Component\Table\DataRowBuilder;
+use ILIAS\UI\Factory as UIFactory;
+use ILIAS\UI\Renderer as UIRenderer;
+use ilLogger;
+use ilObjUser;
+use ilUIService;
+use ilUtil;
+use Psr\Http\Message\ServerRequestInterface;
+
+class PasswordListOverviewTable implements DataRetrieval
+{
+    private readonly ilUIService $ui_service;
+    private readonly UIFactory $ui_factory;
+    private readonly ServerRequestInterface $request;
+    private readonly DataFactory $data_factory;
+    private readonly ilCtrlInterface $ctrl;
+    private readonly Data $table;
+    private readonly UIRenderer $ui_renderer;
+    private readonly ilObjUser $user;
+    private readonly DateTimeZone $user_timezone;
+    private ilCompromisedPasswordCheckerPlugin $plugin;
+    private PasswordListRepository $repo;
+    private ilLogger $logger;
+
+    public function __construct()
+    {
+        global $DIC;
+        $this->logger = $DIC->logger()->root();
+        $this->ui_factory = $DIC->ui()->factory();
+        $this->ui_service = $DIC->uiService();
+        $this->request = $DIC->http()->request();
+        $this->data_factory = new DataFactory();
+        $this->ctrl = $DIC->ctrl();
+        $this->ui_renderer = $DIC->ui()->renderer();
+        $this->user = $DIC->user();
+        $this->user_timezone = new DateTimeZone($this->user->getTimeZone());
+        $this->plugin = ilCompromisedPasswordCheckerPlugin::getInstance();
+
+        $this->table = $this->buildTable();
+
+        $this->repo = PasswordListRepository::getInstance($DIC->database());
+    }
+
+    public function getRows(
+        DataRowBuilder $row_builder,
+        array $visible_column_ids,
+        Range $range,
+        Order $order,
+        ?array $filter_data,
+        ?array $additional_parameters
+    ): Generator {
+        [$order_field, $order_direction] = $order->join([], fn($ret, $key, $value) => [$key, $value]);
+
+        $table_rows = $this->buildTableRows($this->repo->readAll(
+            $range,
+            $order_field,
+            $order_direction
+        ));
+
+        foreach ($table_rows as $row) {
+            $active_icon = $this->ui_factory->symbol()->icon()->custom(
+                ilUtil::getImagePath("standard/icon_" . ($row["active"] ? "checked" : "unchecked") . ".svg"),
+                (string) $row["active"]
+            );
+            $row["active"] = $this->ui_renderer->render($active_icon);
+
+            $row["url"] = $row["url"]
+                ? $this->ui_renderer->render(
+                    $this->ui_factory->link()
+                        ->standard($row["url"], $row["url"])
+                        ->withOpenInNewViewport(true)
+                )
+                : "";
+
+            $row["created_at"] = (new DateTimeImmutable())
+                ->setTimestamp((int) $row["created_at"])
+                ->setTimezone($this->user_timezone);
+
+            yield $row_builder->buildDataRow((string) $row["id"], $row);
+        }
+    }
+
+    public function getTotalRowCount(?array $filter_data, ?array $additional_parameters): ?int
+    {
+
+        return $this->repo->getCount();
+    }
+
+    private function buildTable(): Data
+    {
+        $ui_table = $this->ui_factory->table();
+
+        if ((int) $this->user->getTimeFormat() === ilCalendarSettings::TIME_FORMAT_12) {
+            $date_format = $this->data_factory->dateFormat()->withTime12($this->user->getDateFormat());
+        } else {
+            $date_format = $this->data_factory->dateFormat()->withTime24($this->user->getDateFormat());
+        }
+
+        return $ui_table->data(
+            "",
+            [
+                "id" => $ui_table->column()->number($this->plugin->txt("config.passwordList.overview.table.id")),
+                "created_at" => $ui_table->column()->date(
+                    $this->plugin->txt("config.passwordList.overview.table.createdAt"),
+                    $date_format
+                ),
+                "url" => $ui_table->column()->text($this->plugin->txt("config.passwordList.overview.table.url")),
+                "active" => $ui_table->column()->text($this->plugin->txt("config.passwordList.overview.table.active")),
+            ],
+            $this
+        )
+            ->withOrder(new Order("created_at", Order::DESC))
+            ->withId("PasswordListOverviewTable")
+            ->withRequest($this->request);
+    }
+
+    /**
+     * @param PasswordList[] $password_lists
+     * @return list<array{id: int, created_at: int, url: string, active: bool}>
+     */
+    private function buildTableRows(array $password_lists): array
+    {
+        $table_rows = [];
+
+        foreach ($password_lists as $password_list) {
+            $table_rows[] = [
+                "id" => $password_list->getId(),
+                "created_at" => $password_list->getCreatedAt()->getTimestamp(),
+                "url" => $password_list->getUrl(),
+                "active" => $password_list->isActive(),
+            ];
+        }
+
+        return $table_rows;
+    }
+
+    public function render(): string
+    {
+        return $this->ui_renderer->render([$this->table]);
+    }
+}

@@ -5,3 +5,11 @@ general.update.failed#:#Aktualisierung fehlgeschlagen
 general.plugin.settings#:#Plugin-Einstellungen
 general.plugin.notActivated#:#Das Plugin ist nicht aktiviert. Bitte aktivieren Sie dieses zunächst.
 general.plugin.requiredParameterMissing#:#Ein benötigter Parameter konnte nicht gefunden werden.
+
+config.tab.passwordList.main#:#Passwort-Listen
+config.tab.passwordList.overview#:#Übersicht
+
+config.passwordList.overview.table.id#:#ID
+config.passwordList.overview.table.createdAt#:#Hochgeladen
+config.passwordList.overview.table.url#:#URL
+config.passwordList.overview.table.active#:#Aktiv

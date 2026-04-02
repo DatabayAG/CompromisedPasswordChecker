@@ -15,6 +15,7 @@
 
 declare(strict_types=1);
 
+use ILIAS\Certificate\Overview\PasswordListOverviewTable;
 use ILIAS\DI\Container;
 use ILIAS\HTTP\Services;
 use ILIAS\Plugin\CompromisedPasswordChecker\Enum\PluginConfigCommand;
@@ -91,6 +92,15 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
         $this->ctrl->redirectByClass(self::class, PluginConfigCommand::SHOW_SETTINGS->value);
     }
 
+    public function showPasswordListOverview(): void
+    {
+        $this->injectTabs(PluginConfigTab::PASSWORD_LIST, PluginConfigTab::SUB_PASSWORD_LIST_OVERVIEW);
+
+        $table = new PasswordListOverviewTable();
+
+        $this->main_tpl->setContent($table->render());
+    }
+
     public function injectTabs(?PluginConfigTab $tab_id = null, ?PluginConfigTab $sub_tab_id = null): void
     {
         $this->tabs->clearTargets();
@@ -101,6 +111,20 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
             $this->plugin->txt("general.plugin.settings"),
             $this->ctrl->getLinkTargetByClass(self::class, PluginConfigCommand::SHOW_SETTINGS->value)
         );
+
+        $this->tabs->addTab(
+            PluginConfigTab::PASSWORD_LIST->value,
+            $this->plugin->txt("config.tab.passwordList.main"),
+            $this->ctrl->getLinkTargetByClass(self::class, PluginConfigCommand::SHOW_PASSWORD_LIST_OVERVIEW->value)
+        );
+
+        if ($tab_id === PluginConfigTab::PASSWORD_LIST) {
+            $this->tabs->addSubTab(
+                PluginConfigTab::SUB_PASSWORD_LIST_OVERVIEW->value,
+                $this->plugin->txt("config.tab.passwordList.overview"),
+                $this->ctrl->getLinkTargetByClass(self::class, PluginConfigCommand::SHOW_PASSWORD_LIST_OVERVIEW->value)
+            );
+        }
 
         if ($tab_id) {
             $this->tabs->activateTab($tab_id->value);

@@ -23,4 +23,6 @@ namespace ILIAS\Plugin\CompromisedPasswordChecker\Enum;
 enum PluginConfigTab: string
 {
     case SETTINGS = "settings";
+    case PASSWORD_LIST = "password_list";
+    case SUB_PASSWORD_LIST_OVERVIEW = "sub_password_list_overview";
 }

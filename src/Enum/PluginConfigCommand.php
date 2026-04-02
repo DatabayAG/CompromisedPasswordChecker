@@ -24,4 +24,6 @@ enum PluginConfigCommand: string
 {
     case SHOW_SETTINGS = "showSettings";
     case SAVE_SETTINGS = "saveSettings";
+
+    case SHOW_PASSWORD_LIST_OVERVIEW = "showPasswordListOverview";
 }
