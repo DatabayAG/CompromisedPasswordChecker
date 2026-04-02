@@ -1,0 +1,41 @@
+{
+  "name": "plugin/compromised-password-checker",
+  "description": "An ILIAS UserInterfaceHook plugin",
+  "type": "project",
+  "license": "GPL",
+  "authors": [
+    {
+      "name": "Marvin Beym",
+      "email": "mbeym@databay.de"
+    }
+  ],
+  "autoload": {
+    "psr-4": {
+      "ILIAS\\Plugin\\CompromisedPasswordChecker\\": "src/"
+    },
+    "classmap": ["./src"]
+  },
+  "require": {
+    "php": "^8.2 || ^8.3",
+    "mbeym/ilias-config-loader": "10.*"
+  },
+  "require-dev": {
+    "roave/security-advisories": "dev-latest",
+    "captainhook/captainhook": "^5.10",
+    "friendsofphp/php-cs-fixer": "^3.11",
+    "rector/rector": "^2.3",
+    "captainhook/hook-installer": "^1.0"
+  },
+  "config": {
+    "classmap-authoritative": true,
+    "allow-plugins": {
+      "captainhook/hook-installer": true
+    }
+  },
+  "repositories": [
+    {
+      "type": "vcs",
+      "url": "https://public-deploy:AN-vXiUY9q8e5ZKetPAw@gitlab.databay.de/mbeym/IliasConfigLoader"
+    }
+  ]
+}
