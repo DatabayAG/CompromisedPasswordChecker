@@ -139,6 +139,7 @@ class PasswordListOverviewTable implements DataRetrieval
             "",
             [
                 "id" => $ui_table->column()->number($this->plugin->txt("config.passwordList.overview.table.id")),
+                "name" => $ui_table->column()->text($this->plugin->txt("config.passwordList.overview.table.name")),
                 "created_at" => $ui_table->column()->date(
                     $this->plugin->txt("config.passwordList.overview.table.createdAt"),
                     $date_format
@@ -193,7 +194,7 @@ class PasswordListOverviewTable implements DataRetrieval
 
     /**
      * @param PasswordList[] $password_lists
-     * @return list<array{id: int, created_at: int, url: string, active: bool}>
+     * @return list<array{id: int, name: string, created_at: int, url: string, active: bool}>
      */
     private function buildTableRows(array $password_lists): array
     {
@@ -202,6 +203,7 @@ class PasswordListOverviewTable implements DataRetrieval
         foreach ($password_lists as $password_list) {
             $table_rows[] = [
                 "id" => $password_list->getId(),
+                "name" => $password_list->getName(),
                 "created_at" => $password_list->getCreatedAt()->getTimestamp(),
                 "url" => $password_list->getUrl(),
                 "active" => $password_list->isActive(),

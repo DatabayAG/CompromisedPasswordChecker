@@ -19,7 +19,7 @@
 
 $id = "cpc";
 
-$version = "0.0.3";
+$version = "0.0.4";
 
 $ilias_min_version = "10";
 $ilias_max_version = "10.999";

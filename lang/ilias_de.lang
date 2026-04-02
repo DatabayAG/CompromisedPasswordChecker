@@ -10,6 +10,7 @@ config.tab.passwordList.main#:#Passwort-Listen
 config.tab.passwordList.overview#:#Übersicht
 
 config.passwordList.overview.table.id#:#ID
+config.passwordList.overview.table.name#:#Name
 config.passwordList.overview.table.createdAt#:#Hochgeladen
 config.passwordList.overview.table.url#:#URL
 config.passwordList.overview.table.active#:#Aktiv
