@@ -57,7 +57,7 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
 
     public function showSettings(?PluginConfigForm $form = null): void
     {
-        $this->injectTabs(PluginConfigTab::SETTINGS->value);
+        $this->injectTabs(PluginConfigTab::SETTINGS);
         if ($form === null) {
             $form = new PluginConfigForm();
 
@@ -91,7 +91,7 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
         $this->ctrl->redirectByClass(self::class, PluginConfigCommand::SHOW_SETTINGS->value);
     }
 
-    public function injectTabs(?string $tab_id = null, ?string $sub_tab_id = null): void
+    public function injectTabs(?PluginConfigTab $tab_id = null, ?PluginConfigTab $sub_tab_id = null): void
     {
         $this->tabs->clearTargets();
         $this->tabs->setForcePresentationOfSingleTab(true);
@@ -103,11 +103,11 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
         );
 
         if ($tab_id) {
-            $this->tabs->activateTab($tab_id);
+            $this->tabs->activateTab($tab_id->value);
         }
 
         if ($sub_tab_id) {
-            $this->tabs->activateSubTab($sub_tab_id);
+            $this->tabs->activateSubTab($sub_tab_id->value);
         }
     }
 
