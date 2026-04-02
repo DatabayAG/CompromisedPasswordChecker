@@ -15,7 +15,7 @@
 
 declare(strict_types=1);
 
-namespace ILIAS\Certificate\Overview;
+namespace ILIAS\Plugin\CompromisedPasswordChecker\Table;
 
 use DateTimeImmutable;
 use DateTimeZone;
@@ -34,12 +34,7 @@ use ILIAS\UI\Component\Table\Data;
 use ILIAS\UI\Component\Table\DataRetrieval;
 use ILIAS\UI\Component\Table\DataRowBuilder;
 use ILIAS\UI\Factory as UIFactory;
-use ILIAS\UI\Implementation\Component\Table\Action\Action;
-use ILIAS\UI\Implementation\Component\Table\Action\Multi;
-use ILIAS\UI\Implementation\Component\Table\Action\Single;
 use ILIAS\UI\Renderer as UIRenderer;
-use ILIAS\UI\URLBuilder;
-use ILIAS\UI\URLBuilderToken;
 use ilLogger;
 use ilObjUser;
 use ilUIService;
@@ -89,8 +84,7 @@ class PasswordListOverviewTable implements DataRetrieval
         Order $order,
         ?array $filter_data,
         ?array $additional_parameters
-    ): Generator
-    {
+    ): Generator {
         [$order_field, $order_direction] = $order->join([], fn($ret, $key, $value) => [$key, $value]);
 
         $table_rows = $this->buildTableRows($this->repo->readAll(
@@ -149,50 +143,13 @@ class PasswordListOverviewTable implements DataRetrieval
                 ),
                 "url" => $ui_table->column()->text($this->plugin->txt("config.passwordList.overview.table.url")),
                 "active" => $ui_table->column()->status($this->plugin->txt("config.passwordList.overview.table.active")),
+                "actions" => $ui_table->column()->status($this->plugin->txt("config.passwordList.overview.table.actions")),
             ],
             $this
         )
-            ->withActions([
-                "delete" => $this->buildTableAction(
-                    $this->plugin->txt("config.passwordList.overview.delete"),
-                    "delete",
-                    PluginConfigCommand::SHOW_CONFIRM_DELETE_PASSWORD_LIST
-                )
-            ])
             ->withOrder(new Order("created_at", Order::DESC))
             ->withId(self::ID)
             ->withRequest($this->request);
-    }
-
-    private function buildTableAction(string $label, string $parameter, PluginConfigCommand $cmd): Single
-    {
-        $uri = $this->data_factory->uri(
-            ILIAS_HTTP_PATH . '/' . $this->ctrl->getLinkTargetByClass(
-                ilCompromisedPasswordCheckerConfigGUI::class,
-                $cmd->value
-            )
-        );
-
-        /**
-         * @var URLBuilder $url_builder
-         * @var URLBuilderToken $action_parameter_token ,
-         * @var URLBuilderToken $row_id_token
-         */
-        [
-            $url_builder,
-            $action_parameter_token,
-            $row_id_token
-        ] = (new URLBuilder($uri))->acquireParameters(
-            [self::ID],
-            "action",
-            "id"
-        );
-
-        return $this->ui_factory->table()->action()->single(
-            $label,
-            $url_builder->withParameter($action_parameter_token, $parameter),
-            $row_id_token
-        );
     }
 
     /**
@@ -204,12 +161,28 @@ class PasswordListOverviewTable implements DataRetrieval
         $table_rows = [];
 
         foreach ($password_lists as $password_list) {
+            $this->ctrl->setParameterByClass(
+                ilCompromisedPasswordCheckerConfigGUI::class,
+                "pass_list_id",
+                $password_list->getId()
+            );
+            $actions = [
+                "delete" => $this->ui_factory->link()->standard(
+                    $this->plugin->txt("config.passwordList.overview.delete"),
+                    $this->ctrl->getLinkTargetByClass(
+                        ilCompromisedPasswordCheckerConfigGUI::class,
+                        PluginConfigCommand::SHOW_CONFIRM_DELETE_PASSWORD_LIST->value
+                    )
+                )
+            ];
+
             $table_rows[] = [
                 "id" => $password_list->getId(),
                 "name" => $password_list->getName(),
                 "created_at" => $password_list->getCreatedAt()->getTimestamp(),
                 "url" => $password_list->getUrl(),
                 "active" => $password_list->isActive(),
+                "actions" => $this->ui_renderer->render($this->ui_factory->dropdown()->standard($actions))
             ];
         }
 

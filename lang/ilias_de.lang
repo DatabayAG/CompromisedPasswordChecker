@@ -15,6 +15,7 @@ config.passwordList.overview.table.name#:#Name
 config.passwordList.overview.table.createdAt#:#Hochgeladen
 config.passwordList.overview.table.url#:#URL
 config.passwordList.overview.table.active#:#Aktiv
+config.passwordList.overview.table.actions#:#Actions
 
 config.passwordList.overview.delete#:#Löschen
 config.passwordList.overview.delete.confirm#:#Sind Sie sicher, dass Sie die folgenden Passwort-Listen löschen wollen?

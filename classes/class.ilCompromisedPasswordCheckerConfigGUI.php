@@ -15,7 +15,6 @@
 
 declare(strict_types=1);
 
-use ILIAS\Certificate\Overview\PasswordListOverviewTable;
 use ILIAS\DI\Container;
 use ILIAS\Filesystem\Stream\Streams;
 use ILIAS\HTTP\Services;
@@ -28,6 +27,7 @@ use ILIAS\Plugin\CompromisedPasswordChecker\Form\PluginConfigForm;
 use ILIAS\Plugin\CompromisedPasswordChecker\Model\PasswordList;
 use ILIAS\Plugin\CompromisedPasswordChecker\Repository\PasswordListRepository;
 use ILIAS\Plugin\CompromisedPasswordChecker\Stakeholder\PasswordListUploadStakeholder;
+use ILIAS\Plugin\CompromisedPasswordChecker\Table\PasswordListOverviewTable;
 use ILIAS\Plugin\CompromisedPasswordChecker\Utils\UiUtil;
 use ILIAS\Refinery\Factory;
 use Symfony\Component\HttpClient\HttpClient;
@@ -119,7 +119,7 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
 
     public function showConfirmDeletePasswordList(): void
     {
-        $post_var = PasswordListOverviewTable::ID . "_id";
+        $post_var = "pass_list_id";
         $password_list_ids = $this->http->wrapper()->query()->retrieve(
             $post_var,
             $this->refinery->byTrying([
@@ -159,7 +159,7 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
 
     public function deletePasswordList(): void
     {
-        $post_var = PasswordListOverviewTable::ID . "_id";
+        $post_var = "pass_list_id";
         $password_list_ids = $this->http->wrapper()->post()->retrieve(
             $post_var,
             $this->refinery->byTrying([
