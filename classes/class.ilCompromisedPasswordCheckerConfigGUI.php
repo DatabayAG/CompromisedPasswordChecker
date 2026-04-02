@@ -118,7 +118,7 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
         if (method_exists($this, $cmd) && (new ReflectionMethod($this, $cmd))->isPublic()) {
             $this->{$cmd}();
         } else {
-            $this->ui_util->sendFailure(sprintf($this->plugin->txt("general.cmd.notFound"), $cmd));
+            $this->ui_util->sendFailure(sprintf($this->plugin->txt("general.cmd.notFound"), $cmd), true);
             $this->plugin->redirectToHome();
         }
     }
