@@ -8,6 +8,7 @@ general.plugin.requiredParameterMissing#:#Ein benötigter Parameter konnte nicht
 
 config.tab.passwordList.main#:#Passwort-Listen
 config.tab.passwordList.overview#:#Übersicht
+config.tab.passwordList.upload#:#Hochladen
 
 config.passwordList.overview.table.id#:#ID
 config.passwordList.overview.table.name#:#Name
@@ -19,3 +20,16 @@ config.passwordList.overview.delete#:#Löschen
 config.passwordList.overview.delete.confirm#:#Sind Sie sicher, dass Sie die folgenden Passwort-Listen löschen wollen?
 config.passwordList.overview.delete.success#:#Die folgenden Passwort-Listen wurden gelöscht: <br><ul>%s</ul>
 config.passwordList.overview.delete.failure#:#Die folgenden Passwort-Listen konnten nicht gelöscht werden: <br><ul>%s</ul>
+
+config.passwordList.upload.title#:#Neue Password-Liste hochladen
+
+config.passwordList.upload.failure#:#Hochladen fehlgeschlagen.
+config.passwordList.upload.failure.code.404#:#Datei nicht gefunden.
+config.passwordList.upload.failure.invalidContentType#:#<strong>%s</strong> erhalten als Content-Type, erwartet einen von: <ul>%s</ul>
+config.passwordList.upload.failure.empty#:#Der zurückgegebene Inhalt war leer.
+
+config.passwordList.upload.success#:#Datei erfolgreich hochladen als ID <strong>%s</strong>
+
+config.passwordList.upload.method#:#Methode
+config.passwordList.upload.method.url.title#:#URL
+config.passwordList.upload.method.url.info#:#Externe URL herunterladen.<br>Die URL muss eine Datei liefern die pro Zeile <strong>1</strong> Passwort enthält.<br><br>Beispiel: <span style="color: blue;">https://raw.githubusercontent.com/nixawk/fuzzdb/refs/heads/master/bruteforce/passwds/12306-top100.txt</span

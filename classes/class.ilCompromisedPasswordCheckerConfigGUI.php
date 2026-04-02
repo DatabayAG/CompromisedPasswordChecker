@@ -17,13 +17,24 @@ declare(strict_types=1);
 
 use ILIAS\Certificate\Overview\PasswordListOverviewTable;
 use ILIAS\DI\Container;
+use ILIAS\Filesystem\Stream\Streams;
 use ILIAS\HTTP\Services;
 use ILIAS\Plugin\CompromisedPasswordChecker\Enum\PluginConfigCommand;
 use ILIAS\Plugin\CompromisedPasswordChecker\Enum\PluginConfigTab;
+use ILIAS\Plugin\CompromisedPasswordChecker\Enum\SupportedContentTypes;
+use ILIAS\Plugin\CompromisedPasswordChecker\Enum\UploadMethod;
+use ILIAS\Plugin\CompromisedPasswordChecker\Form\PasswordListUploadForm;
 use ILIAS\Plugin\CompromisedPasswordChecker\Form\PluginConfigForm;
+use ILIAS\Plugin\CompromisedPasswordChecker\Model\PasswordList;
 use ILIAS\Plugin\CompromisedPasswordChecker\Repository\PasswordListRepository;
+use ILIAS\Plugin\CompromisedPasswordChecker\Stakeholder\PasswordListUploadStakeholder;
 use ILIAS\Plugin\CompromisedPasswordChecker\Utils\UiUtil;
 use ILIAS\Refinery\Factory;
+use Symfony\Component\HttpClient\HttpClient;
+use Symfony\Contracts\HttpClient\Exception\ClientExceptionInterface;
+use Symfony\Contracts\HttpClient\Exception\RedirectionExceptionInterface;
+use Symfony\Contracts\HttpClient\Exception\ServerExceptionInterface;
+use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;
 
 require_once __DIR__ . "/../vendor/autoload.php";
 
@@ -42,6 +53,7 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
     private readonly Factory $refinery;
     private readonly ilLanguage $lng;
     private PasswordListRepository $password_list_repo;
+    private ILIAS\ResourceStorage\Services $resource_storage;
 
     public function __construct()
     {
@@ -54,6 +66,7 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
         $this->http = $this->dic->http();
         $this->refinery = $this->dic->refinery();
         $this->lng = $this->dic->language();
+        $this->resource_storage = $this->dic->resourceStorage();
 
         $this->plugin = ilCompromisedPasswordCheckerPlugin::getInstance();
         $this->password_list_repo = PasswordListRepository::getInstance();
@@ -191,6 +204,119 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
         $this->ctrl->redirectByClass(self::class, PluginConfigCommand::SHOW_PASSWORD_LIST_OVERVIEW->value);
     }
 
+    public function showPasswordListUpload(?PasswordListUploadForm $form = null): void
+    {
+        $this->injectTabs(PluginConfigTab::PASSWORD_LIST, PluginConfigTab::SUB_PASSWORD_LIST_UPLOAD);
+
+        if (!$form) {
+            $form = new PasswordListUploadForm();
+        }
+
+        $this->main_tpl->setContent($form->getHTML());
+    }
+
+    public function savePasswordListUpload(): void
+    {
+        $form = new PasswordListUploadForm();
+
+        if (!$form->checkInput()) {
+            $this->ui_util->sendFailure($this->plugin->txt("config.passwordList.upload.failure"), true);
+            $form->setValuesByPost();
+            $this->showPasswordListUpload($form);
+            return;
+        }
+
+        $form->setValuesByPost();
+
+        $method = UploadMethod::from($form->getInput("method"));
+
+        $password_list = null;
+        switch ($method) {
+            case UploadMethod::URL:
+                $url = $form->getInput("url");
+                $http_client = HttpClient::create();
+
+                try {
+                    $response = $http_client->request(
+                        "GET",
+                        $url
+                    );
+
+                    $status_code = $response->getStatusCode();
+
+                    if ($status_code !== 200) {
+                        $error_message = $this->plugin->txt("config.passwordList.upload.failure.code.$status_code");
+                        if (str_starts_with($error_message, "-ui_uihk_")) {
+                            $error_message = $this->plugin->txt("config.passwordList.upload.failure");
+                        }
+                        $this->ui_util->sendFailure($error_message, true);
+                        $this->showPasswordListUpload($form);
+                        return;
+                    }
+
+                    $content_type = $response->getHeaders()["content-type"][0];
+
+                    if (SupportedContentTypes::tryFrom($content_type) === null) {
+                        $this->ui_util->sendFailure(sprintf(
+                            $this->plugin->txt("config.passwordList.upload.failure.invalidContentType"),
+                            $content_type,
+                            implode("<br>", array_map(static function (SupportedContentTypes $content_type): string {
+                                return "<li>$content_type->value</li>";
+                            }, SupportedContentTypes::cases()))
+                        ), true);
+                        $this->showPasswordListUpload($form);
+                        return;
+                    }
+
+                    $content = $response->getContent();
+
+                    if (!$content) {
+                        $this->ui_util->sendFailure($this->plugin->txt("config.passwordList.upload.failure.empty"), true);
+                        $this->showPasswordListUpload($form);
+                        return;
+                    }
+
+
+                    $rid = $this->resource_storage->manage()->stream(
+                        Streams::ofString($content),
+                        new PasswordListUploadStakeholder()
+                    );
+
+                    $password_list = new PasswordList(
+                        basename($url),
+                        new DateTime(),
+                        $rid->serialize(),
+                        false,
+                        $url
+                    );
+                } catch (TransportExceptionInterface|ClientExceptionInterface|RedirectionExceptionInterface|ServerExceptionInterface) {
+                    $this->ui_util->sendFailure($this->plugin->txt("config.passwordList.upload.failure"), true);
+                    $this->showPasswordListUpload($form);
+                    return;
+                }
+
+                break;
+        }
+
+        if (!$password_list) {
+            $this->ui_util->sendFailure($this->plugin->txt("config.passwordList.upload.failure"), true);
+            $this->showPasswordListUpload($form);
+            return;
+        }
+
+        if (!$this->password_list_repo->create($password_list)) {
+            $this->ui_util->sendFailure($this->plugin->txt("config.passwordList.upload.failure"), true);
+            $this->showPasswordListUpload($form);
+            return;
+        }
+
+        $this->ui_util->sendSuccess(sprintf(
+            $this->plugin->txt("config.passwordList.upload.success"),
+            $password_list->getId()
+        ), true);
+        $this->ctrl->redirectByClass(self::class, PluginConfigCommand::SHOW_PASSWORD_LIST_OVERVIEW->value);
+    }
+
     public function injectTabs(?PluginConfigTab $tab_id = null, ?PluginConfigTab $sub_tab_id = null): void
     {
         $this->tabs->clearTargets();
@@ -213,6 +339,12 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
                 PluginConfigTab::SUB_PASSWORD_LIST_OVERVIEW->value,
                 $this->plugin->txt("config.tab.passwordList.overview"),
                 $this->ctrl->getLinkTargetByClass(self::class, PluginConfigCommand::SHOW_PASSWORD_LIST_OVERVIEW->value)
+            );
+
+            $this->tabs->addSubTab(
+                PluginConfigTab::SUB_PASSWORD_LIST_UPLOAD->value,
+                $this->plugin->txt("config.tab.passwordList.upload"),
+                $this->ctrl->getLinkTargetByClass(self::class, PluginConfigCommand::SHOW_PASSWORD_LIST_UPLOAD->value)
             );
         }
 

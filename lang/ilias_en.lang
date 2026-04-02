@@ -8,6 +8,7 @@ general.plugin.requiredParameterMissing#:#A required parameter could not be foun
 
 config.tab.passwordList.main#:#Password-Lists
 config.tab.passwordList.overview#:#Overview
+config.tab.passwordList.upload#:#Upload
 
 config.passwordList.overview.table.id#:#ID
 config.passwordList.overview.table.name#:#Name
@@ -19,3 +20,16 @@ config.passwordList.overview.delete#:#Delete
 config.passwordList.overview.delete.confirm#:#Are you sure you want to delete the following password lists?
 config.passwordList.overview.delete.success#:#The following password lists were deleted: <br><ul>%s</ul>
 config.passwordList.overview.delete.failure#:#The following password lists could not be deleted: <br><ul>%s</ul>
+
+config.passwordList.upload.title#:#Upload a new Password list
+
+config.passwordList.upload.failure#:#Upload failed.
+config.passwordList.upload.failure.code.404#:#File not found
+config.passwordList.upload.failure.invalidContentType#:#Received <strong>%s</strong> as content-type expected one of: <ul>%s</ul>
+config.passwordList.upload.failure.empty#:#The returned content was empty.
+
+config.passwordList.upload.success#:#Uploaded file successfully as ID <strong>%s</strong>
+
+config.passwordList.upload.method#:#Method
+config.passwordList.upload.method.url.title#:#URL
+config.passwordList.upload.method.url.info#:#Download external URL.<br>The URL must provide a file that contains <strong>1</strong> password per line.<br><br>Example: <a style="color: blue;">https://raw.githubusercontent.com/nixawk/fuzzdb/refs/heads/master/bruteforce/passwds/12306-top100.txt</span
