@@ -1,0 +1,68 @@
+<?php
+
+/**
+ * This file is part of ILIAS, a powerful learning management system
+ * published by ILIAS open source e-Learning e.V.
+ *
+ * ILIAS is licensed with the GPL-3.0,
+ * see https://www.gnu.org/licenses/gpl-3.0.en.html
+ * You should have received a copy of said license along with the
+ * source code, too.
+ *
+ * If this is not the case or you just want to try ILIAS, you'll find
+ * us at:
+ * https://www.ilias.de
+ * https://github.com/ILIAS-eLearning
+ *
+ *********************************************************************/
+
+declare(strict_types=1);
+
+namespace ILIAS\Plugin\CompromisedPasswordChecker\Model;
+
+use DateTime;
+
+class PasswordList
+{
+    private int $id;
+
+
+    public function __construct(
+        private readonly DateTime $created_at,
+        private readonly string $rid,
+        private readonly bool $active,
+        private readonly ?string $url = null
+    ) {
+    }
+
+    public function getId(): int
+    {
+        return $this->id;
+    }
+
+    public function setId(int $id): PasswordList
+    {
+        $this->id = $id;
+        return $this;
+    }
+
+    public function getCreatedAt(): DateTime
+    {
+        return $this->created_at;
+    }
+
+    public function getRid(): string
+    {
+        return $this->rid;
+    }
+
+    public function isActive(): bool
+    {
+        return $this->active;
+    }
+
+    public function getUrl(): ?string
+    {
+        return $this->url;
+    }
+}
