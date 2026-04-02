@@ -35,6 +35,8 @@ use ILIAS\UI\Component\Table\DataRetrieval;
 use ILIAS\UI\Component\Table\DataRowBuilder;
 use ILIAS\UI\Factory as UIFactory;
 use ILIAS\UI\Implementation\Component\Table\Action\Action;
+use ILIAS\UI\Implementation\Component\Table\Action\Multi;
+use ILIAS\UI\Implementation\Component\Table\Action\Single;
 use ILIAS\UI\Renderer as UIRenderer;
 use ILIAS\UI\URLBuilder;
 use ILIAS\UI\URLBuilderToken;
@@ -87,7 +89,8 @@ class PasswordListOverviewTable implements DataRetrieval
         Order $order,
         ?array $filter_data,
         ?array $additional_parameters
-    ): Generator {
+    ): Generator
+    {
         [$order_field, $order_direction] = $order->join([], fn($ret, $key, $value) => [$key, $value]);
 
         $table_rows = $this->buildTableRows($this->repo->readAll(
@@ -149,47 +152,47 @@ class PasswordListOverviewTable implements DataRetrieval
             ],
             $this
         )
-            ->withActions($this->buildTableActions())
+            ->withActions([
+                "delete" => $this->buildTableAction(
+                    $this->plugin->txt("config.passwordList.overview.delete"),
+                    "delete",
+                    PluginConfigCommand::SHOW_CONFIRM_DELETE_PASSWORD_LIST
+                )
+            ])
             ->withOrder(new Order("created_at", Order::DESC))
             ->withId(self::ID)
             ->withRequest($this->request);
     }
 
-    /**
-     * @return array<string, Action>
-     */
-    private function buildTableActions(): array
+    private function buildTableAction(string $label, string $parameter, PluginConfigCommand $cmd): Single
     {
-        $uri_delete = $this->data_factory->uri(
+        $uri = $this->data_factory->uri(
             ILIAS_HTTP_PATH . '/' . $this->ctrl->getLinkTargetByClass(
                 ilCompromisedPasswordCheckerConfigGUI::class,
-                PluginConfigCommand::SHOW_CONFIRM_DELETE_PASSWORD_LIST->value
+                $cmd->value
             )
         );
 
         /**
-         * @var URLBuilder $url_builder_delete
-         * @var URLBuilderToken $action_parameter_token_delete ,
-         * @var URLBuilderToken $row_id_token_delete
+         * @var URLBuilder $url_builder
+         * @var URLBuilderToken $action_parameter_token ,
+         * @var URLBuilderToken $row_id_token
          */
         [
-            $url_builder_delete,
-            $action_parameter_token_delete,
-            $row_id_token_delete
-        ] =
-            (new URLBuilder($uri_delete))->acquireParameters(
-                [self::ID],
-                "action",
-                "id"
-            );
+            $url_builder,
+            $action_parameter_token,
+            $row_id_token
+        ] = (new URLBuilder($uri))->acquireParameters(
+            [self::ID],
+            "action",
+            "id"
+        );
 
-        return [
-            "delete" => $this->ui_factory->table()->action()->single(
-                $this->plugin->txt("config.passwordList.overview.delete"),
-                $url_builder_delete->withParameter($action_parameter_token_delete, "delete"),
-                $row_id_token_delete
-            )
-        ];
+        return $this->ui_factory->table()->action()->single(
+            $label,
+            $url_builder->withParameter($action_parameter_token, $parameter),
+            $row_id_token
+        );
     }
 
     /**
