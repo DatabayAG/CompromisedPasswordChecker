@@ -24,7 +24,7 @@ config.passwordList.overview.delete.failure#:#Die folgenden Passwort-Listen konn
 config.passwordList.overview.activate#:#Aktivieren
 config.passwordList.overview.deactivate#:#Deaktivieren
 
-config.passwordList.upload.title#:#Neue Password-Liste hochladen
+config.passwordList.upload.title#:#Neue Passwort-Liste hochladen
 
 config.passwordList.upload.failure#:#Hochladen fehlgeschlagen.
 config.passwordList.upload.failure.code.404#:#Datei nicht gefunden.
