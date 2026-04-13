@@ -21,7 +21,7 @@ use ILIAS\HTTP\Services;
 use ILIAS\Plugin\CompromisedPasswordChecker\Enum\PluginConfigCommand;
 use ILIAS\Plugin\CompromisedPasswordChecker\Enum\PluginConfigTab;
 use ILIAS\Plugin\CompromisedPasswordChecker\Enum\SupportedContentTypes;
-use ILIAS\Plugin\CompromisedPasswordChecker\Enum\UploadMethod;
+use ILIAS\Plugin\CompromisedPasswordChecker\Enum\PasswordListType;
 use ILIAS\Plugin\CompromisedPasswordChecker\Form\PasswordListUploadForm;
 use ILIAS\Plugin\CompromisedPasswordChecker\Form\PluginConfigForm;
 use ILIAS\Plugin\CompromisedPasswordChecker\Model\PasswordList;
@@ -290,11 +290,11 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
 
         $form->setValuesByPost();
 
-        $method = UploadMethod::from($form->getInput("method"));
+        $method = PasswordListType::from($form->getInput("method"));
 
         $password_list = null;
         switch ($method) {
-            case UploadMethod::MANUAL:
+            case PasswordListType::MANUAL:
                 $content = $form->getInput("entries");
                 $content = str_replace("\r\n", "\n", $content);
 
@@ -308,11 +308,11 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
                     new DateTime(),
                     $rid->serialize(),
                     false,
-                    UploadMethod::MANUAL,
+                    PasswordListType::MANUAL,
                     null
                 );
                 break;
-            case UploadMethod::URL:
+            case PasswordListType::URL:
                 $url = $form->getInput("url");
                 $http_client = HttpClient::create();
 
@@ -369,7 +369,7 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
                         new DateTime(),
                         $rid->serialize(),
                         false,
-                        UploadMethod::URL,
+                        PasswordListType::URL,
                         $url
                     );
                 } catch (TransportExceptionInterface|ClientExceptionInterface|RedirectionExceptionInterface|ServerExceptionInterface) {

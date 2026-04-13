@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace ILIAS\Plugin\CompromisedPasswordChecker\Enum;
 
-enum UploadMethod: string
+enum PasswordListType: string
 {
     case URL = "url";
     case MANUAL = "manual";

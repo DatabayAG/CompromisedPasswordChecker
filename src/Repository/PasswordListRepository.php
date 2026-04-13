@@ -21,7 +21,7 @@ use DateTime;
 use ilDBConstants;
 use ilDBInterface;
 use ILIAS\Data\Range;
-use ILIAS\Plugin\CompromisedPasswordChecker\Enum\UploadMethod;
+use ILIAS\Plugin\CompromisedPasswordChecker\Enum\PasswordListType;
 use ILIAS\Plugin\CompromisedPasswordChecker\Model\PasswordList;
 
 class PasswordListRepository
@@ -174,7 +174,7 @@ class PasswordListRepository
             (new DateTime())->setTimestamp((int) $row["created_at"]),
             $row["rid"],
             (bool) $row["active"],
-            UploadMethod::tryFrom($row["type"]) ?? UploadMethod::INVALID,
+            PasswordListType::tryFrom($row["type"]) ?? PasswordListType::INVALID,
             $row["url"]
         ))->setId((int) $row["id"]);
     }
