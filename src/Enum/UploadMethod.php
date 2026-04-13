@@ -23,4 +23,5 @@ namespace ILIAS\Plugin\CompromisedPasswordChecker\Enum;
 enum UploadMethod: string
 {
     case URL = "url";
+    case MANUAL = "manual";
 }

@@ -37,4 +37,8 @@ config.passwordList.upload.method#:#Methode
 config.passwordList.upload.method.url.title#:#URL
 config.passwordList.upload.method.url.info#:#Externe URL herunterladen.<br>Die URL muss eine Datei liefern die pro Zeile <strong>1</strong> Passwort enthält.<br><br>Beispiel: <span style="color: blue;">https://raw.githubusercontent.com/nixawk/fuzzdb/refs/heads/master/bruteforce/passwds/12306-top100.txt</span
 
+config.passwordList.upload.method.manual.title#:#Manuell
+config.passwordList.upload.method.manual.entries#:#Einträge
+config.passwordList.upload.method.manual.info#:#Einträge manuell hinzufügen. <strong>1</strong> Passwort pro Zeile.
+
 checker.failure.foundInPasswordList#:#Das von Ihnen eingegebene Passwort wurde in einer Liste kompromittierter Passwörter gefunden. Bitte wählen Sie ein anderes!

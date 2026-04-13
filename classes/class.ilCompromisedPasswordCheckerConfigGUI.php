@@ -294,6 +294,23 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
 
         $password_list = null;
         switch ($method) {
+            case UploadMethod::MANUAL:
+                $content = $form->getInput("entries");
+                $content = str_replace("\r\n", "\n", $content);
+
+                $rid = $this->resource_storage->manage()->stream(
+                    Streams::ofString($content),
+                    new PasswordListUploadStakeholder()
+                );
+
+                $password_list = new PasswordList(
+                    "manual",
+                    new DateTime(),
+                    $rid->serialize(),
+                    false,
+                    null
+                );
+                break;
             case UploadMethod::URL:
                 $url = $form->getInput("url");
                 $http_client = HttpClient::create();
@@ -337,6 +354,8 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
                         $this->showPasswordListUpload($form);
                         return;
                     }
+
+                    $content = str_replace("\r\n", "\n", $content);
 
 
                     $rid = $this->resource_storage->manage()->stream(

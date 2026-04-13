@@ -37,4 +37,8 @@ config.passwordList.upload.method#:#Method
 config.passwordList.upload.method.url.title#:#URL
 config.passwordList.upload.method.url.info#:#Download external URL.<br>The URL must provide a file that contains <strong>1</strong> password per line.<br><br>Example: <a style="color: blue;">https://raw.githubusercontent.com/nixawk/fuzzdb/refs/heads/master/bruteforce/passwds/12306-top100.txt</span
 
+config.passwordList.upload.method.manual.title#:#Manual
+config.passwordList.upload.method.manual.entries#:#Entries
+config.passwordList.upload.method.manual.info#:#Add entries manually. <strong>1</strong> password per line.
+
 checker.failure.foundInPasswordList#:#The password you entered was found in a list of compromised passwords. Please choose a different one!
