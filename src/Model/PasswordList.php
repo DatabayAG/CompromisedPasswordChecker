@@ -31,7 +31,7 @@ class PasswordList
         private readonly string $name,
         private readonly DateTime $created_at,
         private readonly string $rid,
-        private readonly bool $active,
+        private bool $active,
         private readonly ?string $url = null
     ) {
     }
@@ -65,6 +65,12 @@ class PasswordList
     public function isActive(): bool
     {
         return $this->active;
+    }
+
+    public function setActive(bool $active): PasswordList
+    {
+        $this->active = $active;
+        return $this;
     }
 
     public function getUrl(): ?string
