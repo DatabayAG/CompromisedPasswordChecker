@@ -30,6 +30,7 @@ use ILIAS\Plugin\CompromisedPasswordChecker\Stakeholder\PasswordListUploadStakeh
 use ILIAS\Plugin\CompromisedPasswordChecker\Table\PasswordListOverviewTable;
 use ILIAS\Plugin\CompromisedPasswordChecker\Utils\UiUtil;
 use ILIAS\Refinery\Factory;
+use ILIAS\ResourceStorage\Identification\ResourceIdentification;
 use Symfony\Component\HttpClient\HttpClient;
 use Symfony\Contracts\HttpClient\Exception\ClientExceptionInterface;
 use Symfony\Contracts\HttpClient\Exception\RedirectionExceptionInterface;
@@ -176,6 +177,16 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
         $ids_deleted = [];
         $ids_not_deleted = [];
         foreach ($password_list_ids as $password_list_id) {
+            $password_list = $this->password_list_repo->read($password_list_id);
+            if (!$password_list) {
+                $ids_not_deleted[] = $password_list->getId();
+                continue;
+            }
+            $this->resource_storage->manage()->remove(
+                new ResourceIdentification($password_list->getRid()),
+                new PasswordListUploadStakeholder()
+            );
+
             if (!$this->password_list_repo->delete($password_list_id)) {
                 $ids_not_deleted[] = $password_list_id;
                 continue;
