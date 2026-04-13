@@ -52,8 +52,12 @@ class PasswordListRepository
     /**
      * @return PasswordList[]
      */
-    public function readAll(?Range $range = null, string $order_field = "created_at", string $order_direction = "DESC"): array
-    {
+    public function readAll(
+        array $additional_where_clauses = [],
+        ?Range $range = null,
+        string $order_field = "created_at",
+        string $order_direction = "DESC",
+    ): array {
 
         if ($range) {
             $this->db->setLimit($range->getLength(), $range->getStart());
@@ -61,6 +65,11 @@ class PasswordListRepository
 
         $result = $this->db->query(
             "SELECT * FROM " . self::TABLE_NAME
+            . (
+                $additional_where_clauses === []
+                ? ""
+                : " WHERE " . implode(" AND ", $additional_where_clauses)
+            )
             . " ORDER BY " . $order_field . " " . $order_direction
         );
 

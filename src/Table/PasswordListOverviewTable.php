@@ -88,6 +88,7 @@ class PasswordListOverviewTable implements DataRetrieval
         [$order_field, $order_direction] = $order->join([], fn($ret, $key, $value) => [$key, $value]);
 
         $table_rows = $this->buildTableRows($this->repo->readAll(
+            [],
             $range,
             $order_field,
             $order_direction
