@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace ILIAS\Plugin\CompromisedPasswordChecker\Model;
 
 use DateTime;
+use ILIAS\Plugin\CompromisedPasswordChecker\Enum\UploadMethod;
 
 class PasswordList
 {
@@ -32,6 +33,7 @@ class PasswordList
         private readonly DateTime $created_at,
         private readonly string $rid,
         private bool $active,
+        private readonly UploadMethod $type,
         private readonly ?string $url = null
     ) {
     }
@@ -71,6 +73,11 @@ class PasswordList
     {
         $this->active = $active;
         return $this;
+    }
+
+    public function getType(): UploadMethod
+    {
+        return $this->type;
     }
 
     public function getUrl(): ?string

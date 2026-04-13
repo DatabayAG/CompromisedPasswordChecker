@@ -24,4 +24,5 @@ enum UploadMethod: string
 {
     case URL = "url";
     case MANUAL = "manual";
+    case UNKNOWN = "unknown";
 }

@@ -144,6 +144,7 @@ class PasswordListOverviewTable implements DataRetrieval
                 ),
                 "url" => $ui_table->column()->text($this->plugin->txt("config.passwordList.overview.table.url")),
                 "active" => $ui_table->column()->status($this->plugin->txt("config.passwordList.overview.table.active")),
+                "type" => $ui_table->column()->text($this->plugin->txt("config.passwordList.overview.table.type")),
                 "actions" => $ui_table->column()->status($this->plugin->txt("config.passwordList.overview.table.actions")),
             ],
             $this
@@ -203,6 +204,7 @@ class PasswordListOverviewTable implements DataRetrieval
                 "created_at" => $password_list->getCreatedAt()->getTimestamp(),
                 "url" => $password_list->getUrl(),
                 "active" => $password_list->isActive(),
+                "type" => $this->plugin->txt("type.{$password_list->getType()->value}"),
                 "actions" => $this->ui_renderer->render($this->ui_factory->dropdown()->standard($actions))
             ];
         }

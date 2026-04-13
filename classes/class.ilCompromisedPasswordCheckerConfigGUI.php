@@ -308,6 +308,7 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
                     new DateTime(),
                     $rid->serialize(),
                     false,
+                    UploadMethod::MANUAL,
                     null
                 );
                 break;
@@ -368,6 +369,7 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
                         new DateTime(),
                         $rid->serialize(),
                         false,
+                        UploadMethod::URL,
                         $url
                     );
                 } catch (TransportExceptionInterface|ClientExceptionInterface|RedirectionExceptionInterface|ServerExceptionInterface) {

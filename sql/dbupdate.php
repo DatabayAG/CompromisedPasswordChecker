@@ -46,3 +46,16 @@ if ($ilDB->tableExists("cpc_pass_list")) {
     ]);
 }
 ?>
+<#4>
+<?php
+if (
+        $ilDB->tableExists("cpc_pass_list")
+    && !$ilDB->tableColumnExists("cpc_pass_list", "type")
+) {
+    $ilDB->addTableColumn("cpc_pass_list", "type", [
+        "type" => ilDBConstants::T_TEXT,
+        "length" => 64,
+        "notnull" => true,
+    ]);
+}
+?>

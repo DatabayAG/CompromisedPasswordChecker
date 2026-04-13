@@ -15,6 +15,7 @@ config.passwordList.overview.table.name#:#Name
 config.passwordList.overview.table.createdAt#:#Uploaded
 config.passwordList.overview.table.url#:#URL
 config.passwordList.overview.table.active#:#Active
+config.passwordList.overview.table.type#:#Type
 config.passwordList.overview.table.actions#:#Actions
 
 config.passwordList.overview.delete#:#Delete
@@ -42,3 +43,7 @@ config.passwordList.upload.method.manual.entries#:#Entries
 config.passwordList.upload.method.manual.info#:#Add entries manually. <strong>1</strong> password per line.
 
 checker.failure.foundInPasswordList#:#The password you entered was found in a list of compromised passwords. Please choose a different one!
+
+type.manual#:#Manual
+type.url#:#URL
+type.unknown#:#Unknown
