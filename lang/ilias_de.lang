@@ -21,6 +21,8 @@ config.passwordList.overview.delete#:#Löschen
 config.passwordList.overview.delete.confirm#:#Sind Sie sicher, dass Sie die folgenden Passwort-Listen löschen wollen?
 config.passwordList.overview.delete.success#:#Die folgenden Passwort-Listen wurden gelöscht: <br><ul>%s</ul>
 config.passwordList.overview.delete.failure#:#Die folgenden Passwort-Listen konnten nicht gelöscht werden: <br><ul>%s</ul>
+config.passwordList.overview.activate#:#Aktivieren
+config.passwordList.overview.deactivate#:#Deaktivieren
 
 config.passwordList.upload.title#:#Neue Password-Liste hochladen
 

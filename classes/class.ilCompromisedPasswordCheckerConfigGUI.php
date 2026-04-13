@@ -215,6 +215,57 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
         $this->ctrl->redirectByClass(self::class, PluginConfigCommand::SHOW_PASSWORD_LIST_OVERVIEW->value);
     }
 
+    public function activatePasswordList(): void
+    {
+        $password_list = $this->getPasswordListFromQuery();
+        $password_list->setActive(true);
+        if ($this->password_list_repo->update($password_list)) {
+            $this->ui_util->sendSuccess($this->plugin->txt("general.update.success"), true);
+        } else {
+            $this->ui_util->sendFailure($this->plugin->txt("general.update.failed"), true);
+        }
+
+        $this->ctrl->redirectByClass(self::class, PluginConfigCommand::SHOW_PASSWORD_LIST_OVERVIEW->value);
+    }
+
+    public function deactivatePasswordList(): void
+    {
+        $password_list = $this->getPasswordListFromQuery();
+        $password_list->setActive(false);
+        if ($this->password_list_repo->update($password_list)) {
+            $this->ui_util->sendSuccess($this->plugin->txt("general.update.success"), true);
+        } else {
+            $this->ui_util->sendFailure($this->plugin->txt("general.update.failed"), true);
+        }
+
+        $this->ctrl->redirectByClass(self::class, PluginConfigCommand::SHOW_PASSWORD_LIST_OVERVIEW->value);
+    }
+
+    private function getPasswordListFromQuery(): PasswordList
+    {
+        $password_list_id = $this->http->wrapper()->query()->retrieve(
+            "pass_list_id",
+            $this->refinery->byTrying([
+                $this->refinery->kindlyTo()->int(),
+                $this->refinery->always(null),
+            ])
+        );
+
+        if ($password_list_id === null) {
+            $this->ui_util->sendFailure($this->plugin->txt("general.plugin.requiredParameterMissing"), true);
+            $this->ctrl->redirectByClass(self::class, PluginConfigCommand::SHOW_PASSWORD_LIST_OVERVIEW->value);
+        }
+
+        $password_list = $this->password_list_repo->read($password_list_id);
+
+        if (!$password_list) {
+            $this->ui_util->sendFailure($this->plugin->txt("general.update.failed"), true);
+            $this->ctrl->redirectByClass(self::class, PluginConfigCommand::SHOW_PASSWORD_LIST_OVERVIEW->value);
+        }
+
+        return $password_list;
+    }
+
     public function showPasswordListUpload(?PasswordListUploadForm $form = null): void
     {
         $this->injectTabs(PluginConfigTab::PASSWORD_LIST, PluginConfigTab::SUB_PASSWORD_LIST_UPLOAD);

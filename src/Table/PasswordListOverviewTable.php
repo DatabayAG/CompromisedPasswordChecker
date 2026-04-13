@@ -173,8 +173,28 @@ class PasswordListOverviewTable implements DataRetrieval
                         ilCompromisedPasswordCheckerConfigGUI::class,
                         PluginConfigCommand::SHOW_CONFIRM_DELETE_PASSWORD_LIST->value
                     )
+                ),
+                "activate" => $this->ui_factory->link()->standard(
+                    $this->plugin->txt("config.passwordList.overview.activate"),
+                    $this->ctrl->getLinkTargetByClass(
+                        ilCompromisedPasswordCheckerConfigGUI::class,
+                        PluginConfigCommand::ACTIVATE_PASSWORD_LIST->value
+                    )
+                ),
+                "deactivate" => $this->ui_factory->link()->standard(
+                    $this->plugin->txt("config.passwordList.overview.deactivate"),
+                    $this->ctrl->getLinkTargetByClass(
+                        ilCompromisedPasswordCheckerConfigGUI::class,
+                        PluginConfigCommand::DEACTIVATE_PASSWORD_LIST->value
+                    )
                 )
             ];
+
+            if ($password_list->isActive()) {
+                unset($actions["activate"]);
+            } else {
+                unset($actions["deactivate"]);
+            }
 
             $table_rows[] = [
                 "id" => $password_list->getId(),

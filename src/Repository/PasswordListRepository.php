@@ -72,6 +72,22 @@ class PasswordListRepository
         return $data;
     }
 
+    public function read(int $id): ?PasswordList
+    {
+        $result = $this->db->queryF(
+            "SELECT * FROM " . self::TABLE_NAME . " WHERE id = %s",
+            [ilDBConstants::T_INTEGER],
+            [$id]
+        );
+
+        $row = $this->db->fetchAssoc($result);
+        if (!$row) {
+            return null;
+        }
+
+        return $this->map($row);
+    }
+
     public function create(PasswordList $password_list): bool
     {
         $password_list->setId($this->db->nextId(self::TABLE_NAME));
