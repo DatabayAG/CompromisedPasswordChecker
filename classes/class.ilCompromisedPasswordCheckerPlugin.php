@@ -23,7 +23,10 @@ require_once __DIR__ . "/../vendor/autoload.php";
 use ILIAS\DI\Container;
 use ILIAS\Plugin\CompromisedPasswordChecker\Enum\PluginAsset;
 use ILIAS\Plugin\CompromisedPasswordChecker\Model\PluginConfig;
+use ILIAS\Plugin\CompromisedPasswordChecker\Repository\PasswordListRepository;
 use ILIAS\Plugin\CompromisedPasswordChecker\Utils\UiUtil;
+use ILIAS\ResourceStorage\Identification\ResourceIdentification;
+use ILIAS\ResourceStorage\Services as ResourceStorage;
 
 class ilCompromisedPasswordCheckerPlugin extends ilUserInterfaceHookPlugin
 {
@@ -36,6 +39,7 @@ class ilCompromisedPasswordCheckerPlugin extends ilUserInterfaceHookPlugin
     private readonly UiUtil $ui_util;
 
     private ?PluginConfig $plugin_config = null;
+    private ResourceStorage $resource_storage;
 
     public function __construct(ilDBInterface $db, ilComponentRepositoryWrite $component_repository, string $id)
     {
@@ -43,6 +47,8 @@ class ilCompromisedPasswordCheckerPlugin extends ilUserInterfaceHookPlugin
         $this->dic = $DIC;
         $this->settings = new ilSetting(self::class);
         $this->ui_util = new UiUtil($this->dic);
+        $this->resource_storage = $this->dic->resourceStorage();
+
         parent::__construct($db, $component_repository, $id);
     }
 
@@ -60,6 +66,47 @@ class ilCompromisedPasswordCheckerPlugin extends ilUserInterfaceHookPlugin
         $component_factory = $DIC["component.factory"];
         self::$instance = $component_factory->getPlugin(self::ID);
         return self::$instance;
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function checkPassword(string $password): array
+    {
+        $errors = [];
+        $password_lists = PasswordListRepository::getInstance()->readAll(
+            ["active = 1"]
+        );
+
+        if ($password_lists === []) {
+            return $errors;
+        }
+
+
+        foreach ($password_lists as $password_list) {
+            try {
+                $file_stream = $this->resource_storage->consume()->stream(
+                    new ResourceIdentification($password_list->getRid())
+                );
+            } catch (Throwable $ex) {
+                $this->dic->logger()->root()->error(sprintf(
+                    "An error occurred attempting to get password list file stream. The file may not exist in the resource storage. Skipping password list. Ex.: %s",
+                    $ex->getMessage()
+                ));
+                continue;
+            }
+
+            $file_content = $file_stream->getStream()->getContents();
+
+            foreach (explode("\n", $file_content) as $compromised_password) {
+                if ($password === $compromised_password) {
+                    $errors[] = $this->txt("checker.failure.foundInPasswordList");
+                    break 2;
+                }
+            }
+        }
+
+        return $errors;
     }
 
     public function getPluginConfig(): PluginConfig
