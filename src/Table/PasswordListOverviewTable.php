@@ -61,6 +61,7 @@ class PasswordListOverviewTable implements DataRetrieval
     private PasswordListRepository $repo;
     private ilLogger $logger;
     private ResourceStorage $resource_storage;
+    private \ilLanguage $lng;
 
     public function __construct()
     {
@@ -76,6 +77,7 @@ class PasswordListOverviewTable implements DataRetrieval
         $this->user_timezone = new DateTimeZone($this->user->getTimeZone());
         $this->plugin = ilCompromisedPasswordCheckerPlugin::getInstance();
         $this->resource_storage = $DIC->resourceStorage();
+        $this->lng = $DIC->language();
 
         $this->table = $this->buildTable();
 
@@ -109,7 +111,7 @@ class PasswordListOverviewTable implements DataRetrieval
             $row["url"] = $row["url"]
                 ? $this->ui_renderer->render(
                     $this->ui_factory->link()
-                        ->standard($row["url"], $row["url"])
+                        ->standard($this->lng->txt("open"), $row["url"])
                         ->withOpenInNewViewport(true)
                 )
                 : "";
