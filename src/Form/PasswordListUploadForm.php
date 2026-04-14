@@ -73,13 +73,14 @@ class PasswordListUploadForm extends ilPropertyFormGUI
             $this->plugin->txt("config.passwordList.upload.method.url.title"),
             PasswordListType::URL->value
         );
-        $option->setInfo($this->plugin->txt("config.passwordList.upload.method.url.info"));
 
 
         $url = new ilUriInputGUI(
             $this->plugin->txt("config.passwordList.upload.method.url.title"),
             "url"
         );
+        $url->setInfo($this->plugin->txt("config.passwordList.upload.method.url.info"));
+
         $url->setRequired(true);
         $option->addSubItem($url);
 
@@ -92,13 +93,13 @@ class PasswordListUploadForm extends ilPropertyFormGUI
             $this->plugin->txt("config.passwordList.upload.method.file.title"),
             PasswordListType::FILE->value
         );
-        $option->setInfo($this->plugin->txt("config.passwordList.upload.method.file.info"));
-
 
         $file = new ilFileInputGUI(
             $this->plugin->txt("config.passwordList.upload.method.file.title"),
             "file"
         );
+        $file->setInfo($this->plugin->txt("config.passwordList.upload.method.file.info"));
+
         $file->setSuffixes(["txt"]);
         $file->setRequired(true);
         $option->addSubItem($file);
@@ -112,12 +113,13 @@ class PasswordListUploadForm extends ilPropertyFormGUI
             $this->plugin->txt("config.passwordList.upload.method.manual.title"),
             PasswordListType::MANUAL->value
         );
-        $option->setInfo($this->plugin->txt("config.passwordList.upload.method.manual.info"));
 
         $entries = new ilTextAreaInputGUI(
             $this->plugin->txt("config.passwordList.upload.method.manual.entries"),
             "entries"
         );
+        $entries->setInfo($this->plugin->txt("config.passwordList.upload.method.manual.info"));
+
         $entries->setRequired(true);
         $option->addSubItem($entries);
 
