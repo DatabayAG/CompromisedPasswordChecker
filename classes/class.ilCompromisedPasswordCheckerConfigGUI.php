@@ -27,7 +27,7 @@ use ILIAS\Plugin\CompromisedPasswordChecker\Form\PasswordListUploadForm;
 use ILIAS\Plugin\CompromisedPasswordChecker\Form\PluginConfigForm;
 use ILIAS\Plugin\CompromisedPasswordChecker\Model\PasswordList;
 use ILIAS\Plugin\CompromisedPasswordChecker\Repository\PasswordListRepository;
-use ILIAS\Plugin\CompromisedPasswordChecker\Stakeholder\PasswordListUploadStakeholder;
+use ILIAS\Plugin\CompromisedPasswordChecker\Stakeholder\PasswordListStakeholder;
 use ILIAS\Plugin\CompromisedPasswordChecker\Table\PasswordListOverviewTable;
 use ILIAS\Plugin\CompromisedPasswordChecker\Utils\UiUtil;
 use ILIAS\Refinery\Factory;
@@ -188,7 +188,7 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
             }
             $this->resource_storage->manage()->remove(
                 new ResourceIdentification($password_list->getRid()),
-                new PasswordListUploadStakeholder()
+                new PasswordListStakeholder()
             );
 
             if (!$this->password_list_repo->delete($password_list_id)) {
@@ -347,7 +347,7 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
 
                     $rid = $this->resource_storage->manage()->stream(
                         Streams::ofString($content),
-                        new PasswordListUploadStakeholder()
+                        new PasswordListStakeholder()
                     );
 
                     $password_list = new PasswordList(
@@ -388,7 +388,7 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
 
                     $rid = $this->resource_storage->manage()->stream(
                         Streams::ofString($content),
-                        new PasswordListUploadStakeholder()
+                        new PasswordListStakeholder()
                     );
 
                     $password_list = new PasswordList(
@@ -409,7 +409,7 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
 
                 $rid = $this->resource_storage->manage()->stream(
                     Streams::ofString($content),
-                    new PasswordListUploadStakeholder()
+                    new PasswordListStakeholder()
                 );
 
                 $password_list = new PasswordList(

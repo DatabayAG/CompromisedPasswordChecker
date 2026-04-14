@@ -23,7 +23,7 @@ namespace ILIAS\Plugin\CompromisedPasswordChecker\Stakeholder;
 use ilCompromisedPasswordCheckerPlugin;
 use ILIAS\ResourceStorage\Stakeholder\AbstractResourceStakeholder;
 
-class PasswordListUploadStakeholder extends AbstractResourceStakeholder
+class PasswordListStakeholder extends AbstractResourceStakeholder
 {
     public function getId(): string
     {
