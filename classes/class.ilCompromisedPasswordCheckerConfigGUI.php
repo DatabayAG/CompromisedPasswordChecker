@@ -55,9 +55,9 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
     private readonly Services $http;
     private readonly Factory $refinery;
     private readonly ilLanguage $lng;
-    private PasswordListRepository $password_list_repo;
-    private ILIAS\ResourceStorage\Services $resource_storage;
-    private FileUpload $upload;
+    private readonly PasswordListRepository $password_list_repo;
+    private readonly ILIAS\ResourceStorage\Services $resource_storage;
+    private readonly FileUpload $upload;
 
     public function __construct()
     {
@@ -201,18 +201,14 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
         if ($ids_not_deleted !== []) {
             $this->ui_util->sendFailure(sprintf(
                 $this->plugin->txt("config.passwordList.overview.delete.failure"),
-                implode("<br>", array_map(static function (int $id): string {
-                    return "<li>$id</li>";
-                }, $ids_not_deleted))
+                implode("<br>", array_map(static fn(int $id): string => "<li>$id</li>", $ids_not_deleted))
             ), true);
         }
 
         if ($ids_deleted !== []) {
             $this->ui_util->sendSuccess(sprintf(
                 $this->plugin->txt("config.passwordList.overview.delete.success"),
-                implode("<br>", array_map(static function (int $id): string {
-                    return "<li>$id</li>";
-                }, $ids_deleted))
+                implode("<br>", array_map(static fn(int $id): string => "<li>$id</li>", $ids_deleted))
             ), true);
         }
 
@@ -326,9 +322,7 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
                         $this->ui_util->sendFailure(sprintf(
                             $this->plugin->txt("config.passwordList.upload.failure.invalidContentType"),
                             $content_type,
-                            implode("<br>", array_map(static function (SupportedContentTypes $content_type): string {
-                                return "<li>$content_type->value</li>";
-                            }, SupportedContentTypes::cases()))
+                            implode("<br>", array_map(static fn(SupportedContentTypes $content_type): string => "<li>$content_type->value</li>", SupportedContentTypes::cases()))
                         ), true);
                         $this->showPasswordListUpload($form);
                         return;

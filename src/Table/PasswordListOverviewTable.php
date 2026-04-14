@@ -57,11 +57,11 @@ class PasswordListOverviewTable implements DataRetrieval
     private readonly UIRenderer $ui_renderer;
     private readonly ilObjUser $user;
     private readonly DateTimeZone $user_timezone;
-    private ilCompromisedPasswordCheckerPlugin $plugin;
-    private PasswordListRepository $repo;
-    private ilLogger $logger;
-    private ResourceStorage $resource_storage;
-    private \ilLanguage $lng;
+    private readonly ilCompromisedPasswordCheckerPlugin $plugin;
+    private readonly PasswordListRepository $repo;
+    private readonly ilLogger $logger;
+    private readonly ResourceStorage $resource_storage;
+    private readonly \ilLanguage $lng;
 
     public function __construct()
     {

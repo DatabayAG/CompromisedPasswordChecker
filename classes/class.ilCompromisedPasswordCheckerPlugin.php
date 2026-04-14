@@ -40,7 +40,7 @@ class ilCompromisedPasswordCheckerPlugin extends ilUserInterfaceHookPlugin
     private readonly UiUtil $ui_util;
 
     private ?PluginConfig $plugin_config = null;
-    private ResourceStorage $resource_storage;
+    private readonly ResourceStorage $resource_storage;
 
     public function __construct(ilDBInterface $db, ilComponentRepositoryWrite $component_repository, string $id)
     {
@@ -99,7 +99,7 @@ class ilCompromisedPasswordCheckerPlugin extends ilUserInterfaceHookPlugin
 
             $file_content = $file_stream->getStream()->getContents();
 
-            foreach (explode("\n", $file_content) as $compromised_password) {
+            foreach (explode("\n", (string) $file_content) as $compromised_password) {
                 if ($password === $compromised_password) {
                     $errors[] = $this->txt("checker.failure.foundInPasswordList");
                     break 2;
