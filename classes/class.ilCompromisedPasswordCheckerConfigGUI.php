@@ -18,6 +18,7 @@ declare(strict_types=1);
 use ILIAS\DI\Container;
 use ILIAS\Filesystem\Stream\Streams;
 use ILIAS\FileUpload\Exception\IllegalStateException;
+use ILIAS\FileUpload\FileUpload;
 use ILIAS\HTTP\Services;
 use ILIAS\Plugin\CompromisedPasswordChecker\Enum\PasswordListType;
 use ILIAS\Plugin\CompromisedPasswordChecker\Enum\PluginConfigCommand;
@@ -37,7 +38,6 @@ use Symfony\Contracts\HttpClient\Exception\ClientExceptionInterface;
 use Symfony\Contracts\HttpClient\Exception\RedirectionExceptionInterface;
 use Symfony\Contracts\HttpClient\Exception\ServerExceptionInterface;
 use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;
-use ILIAS\FileUpload\FileUpload;
 
 require_once __DIR__ . "/../vendor/autoload.php";
 

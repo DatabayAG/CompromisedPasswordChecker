@@ -104,23 +104,23 @@ class PasswordListRepository
         return $this->db->manipulateF(
             "INSERT INTO " . self::TABLE_NAME . " (id, name, created_at, rid, active, url, type) VALUES (%s, %s, %s, %s, %s, %s, %s)",
             [
-                ilDBConstants::T_INTEGER,
-                ilDBConstants::T_TEXT,
-                ilDBConstants::T_CLOB,
-                ilDBConstants::T_CLOB,
-                ilDBConstants::T_INTEGER,
-                ilDBConstants::T_TEXT,
-                ilDBConstants::T_TEXT
-            ],
+                    ilDBConstants::T_INTEGER,
+                    ilDBConstants::T_TEXT,
+                    ilDBConstants::T_CLOB,
+                    ilDBConstants::T_CLOB,
+                    ilDBConstants::T_INTEGER,
+                    ilDBConstants::T_TEXT,
+                    ilDBConstants::T_TEXT
+                ],
             [
-                $password_list->getId(),
-                $password_list->getName(),
-                $password_list->getCreatedAt()->getTimestamp(),
-                $password_list->getRid(),
-                $password_list->isActive(),
-                $password_list->getUrl(),
-                $password_list->getType()->value
-            ]
+                    $password_list->getId(),
+                    $password_list->getName(),
+                    $password_list->getCreatedAt()->getTimestamp(),
+                    $password_list->getRid(),
+                    $password_list->isActive(),
+                    $password_list->getUrl(),
+                    $password_list->getType()->value
+                ]
         ) === 1;
     }
 
@@ -129,13 +129,13 @@ class PasswordListRepository
         return $this->db->update(
             self::TABLE_NAME,
             [
-                "name" => [ilDBConstants::T_TEXT, $password_list->getName()],
-                "created_at" => [ilDBConstants::T_CLOB, $password_list->getCreatedAt()->getTimestamp()],
-                "rid" => [ilDBConstants::T_CLOB, $password_list->getRid()],
-                "active" => [ilDBConstants::T_INTEGER, $password_list->isActive()],
-                "url" => [ilDBConstants::T_TEXT, $password_list->getUrl()],
-                "type" => [ilDBConstants::T_TEXT, $password_list->getType()->value],
-            ],
+                    "name" => [ilDBConstants::T_TEXT, $password_list->getName()],
+                    "created_at" => [ilDBConstants::T_CLOB, $password_list->getCreatedAt()->getTimestamp()],
+                    "rid" => [ilDBConstants::T_CLOB, $password_list->getRid()],
+                    "active" => [ilDBConstants::T_INTEGER, $password_list->isActive()],
+                    "url" => [ilDBConstants::T_TEXT, $password_list->getUrl()],
+                    "type" => [ilDBConstants::T_TEXT, $password_list->getType()->value],
+                ],
             ["id" => [ilDBConstants::T_INTEGER, $password_list->getId()]]
         ) === 1;
     }
@@ -155,7 +155,7 @@ class PasswordListRepository
     {
         return $this->db->manipulateF(
             "DELETE FROM " . self::TABLE_NAME
-            . " WHERE id = %s",
+                . " WHERE id = %s",
             [ilDBConstants::T_INTEGER],
             [$id]
         ) === 1;
