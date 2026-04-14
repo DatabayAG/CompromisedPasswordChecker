@@ -43,7 +43,3 @@ config.passwordList.upload.method.manual.entries#:#Einträge
 config.passwordList.upload.method.manual.info#:#Einträge manuell hinzufügen. <strong>1</strong> Passwort pro Zeile.
 
 checker.failure.foundInPasswordList#:#Das von Ihnen eingegebene Passwort wurde in einer Liste kompromittierter Passwörter gefunden. Bitte wählen Sie ein anderes!
-
-type.manual#:#Manuell
-type.url#:#URL
-type.unknown#:#Unbekannt

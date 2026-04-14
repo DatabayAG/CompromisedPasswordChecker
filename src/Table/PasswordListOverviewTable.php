@@ -215,7 +215,7 @@ class PasswordListOverviewTable implements DataRetrieval
                 "created_at" => $password_list->getCreatedAt()->getTimestamp(),
                 "url" => $url,
                 "active" => $password_list->isActive(),
-                "type" => $this->plugin->txt("type.{$password_list->getType()->value}"),
+                "type" => $this->plugin->txt("config.passwordList.upload.method.{$password_list->getType()->value}.title"),
                 "actions" => $this->ui_renderer->render($this->ui_factory->dropdown()->standard($actions))
             ];
         }
