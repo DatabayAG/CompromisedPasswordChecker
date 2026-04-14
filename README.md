@@ -50,4 +50,10 @@ git apply public/Customizing/global/plugins/Services/UIComponent/UserInterfaceHo
 
 ## Usage
 
-***ToDo***
+1. Open the plugin configuration and switch to the **Password-Lists** tab.
+2. Switch to the **Upload** sub-tab.
+3. Choose between the available options, fill out the form and submit it.
+4. You will be redirected back to the **Overview** sub-tab and a new password list will be available in the table.
+5. Activate the new password-list.
+6. If a user enters a password into a password field on the plattform. The entered password will be checked against all activated password-lists.  
+   If the password is found in a list. The password is denied and the user is shown an error message.
