@@ -304,7 +304,7 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
                 );
 
                 $password_list = new PasswordList(
-                    "manual",
+                    "manual.txt",
                     new DateTime(),
                     $rid->serialize(),
                     false,

@@ -27,7 +27,6 @@ use ilPropertyFormGUI;
 use ilRadioGroupInputGUI;
 use ilRadioOption;
 use ilTextAreaInputGUI;
-use ilTextInputGUI;
 use ilUriInputGUI;
 
 class PasswordListUploadForm extends ilPropertyFormGUI
