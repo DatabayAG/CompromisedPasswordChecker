@@ -24,6 +24,7 @@ use ILIAS\DI\Container;
 use ILIAS\Plugin\CompromisedPasswordChecker\Enum\PluginAsset;
 use ILIAS\Plugin\CompromisedPasswordChecker\Model\PluginConfig;
 use ILIAS\Plugin\CompromisedPasswordChecker\Repository\PasswordListRepository;
+use ILIAS\Plugin\CompromisedPasswordChecker\Stakeholder\PasswordListStakeholder;
 use ILIAS\Plugin\CompromisedPasswordChecker\Utils\UiUtil;
 use ILIAS\ResourceStorage\Identification\ResourceIdentification;
 use ILIAS\ResourceStorage\Services as ResourceStorage;
@@ -155,7 +156,17 @@ class ilCompromisedPasswordCheckerPlugin extends ilUserInterfaceHookPlugin
 
     protected function beforeUninstall(): bool
     {
+        $password_list_repo = PasswordListRepository::getInstance();
+        foreach ($password_list_repo->readAll() as $password_list) {
+            $this->resource_storage->manage()->remove(
+                new ResourceIdentification($password_list->getRid()),
+                new PasswordListStakeholder()
+            );
+        }
+        $this->db->dropTable(PasswordListRepository::TABLE_NAME);
+
         $this->settings->deleteAll();
+
         return parent::beforeUninstall();
     }
 
