@@ -27,9 +27,12 @@ use ilCtrlInterface;
 use ILIAS\Data\Factory as DataFactory;
 use ILIAS\Data\Order;
 use ILIAS\Data\Range;
+use ILIAS\Plugin\CompromisedPasswordChecker\Enum\PasswordListType;
 use ILIAS\Plugin\CompromisedPasswordChecker\Enum\PluginConfigCommand;
 use ILIAS\Plugin\CompromisedPasswordChecker\Model\PasswordList;
 use ILIAS\Plugin\CompromisedPasswordChecker\Repository\PasswordListRepository;
+use ILIAS\ResourceStorage\Identification\ResourceIdentification;
+use ILIAS\ResourceStorage\Services as ResourceStorage;
 use ILIAS\UI\Component\Table\Data;
 use ILIAS\UI\Component\Table\DataRetrieval;
 use ILIAS\UI\Component\Table\DataRowBuilder;
@@ -57,6 +60,7 @@ class PasswordListOverviewTable implements DataRetrieval
     private ilCompromisedPasswordCheckerPlugin $plugin;
     private PasswordListRepository $repo;
     private ilLogger $logger;
+    private ResourceStorage $resource_storage;
 
     public function __construct()
     {
@@ -71,6 +75,7 @@ class PasswordListOverviewTable implements DataRetrieval
         $this->user = $DIC->user();
         $this->user_timezone = new DateTimeZone($this->user->getTimeZone());
         $this->plugin = ilCompromisedPasswordCheckerPlugin::getInstance();
+        $this->resource_storage = $DIC->resourceStorage();
 
         $this->table = $this->buildTable();
 
@@ -198,11 +203,17 @@ class PasswordListOverviewTable implements DataRetrieval
                 unset($actions["deactivate"]);
             }
 
+            $url = $password_list->getUrl();
+
+            if ($password_list->getType() === PasswordListType::MANUAL) {
+                $url = $this->resource_storage->consume()->src(new ResourceIdentification($password_list->getRid()))->getSrc();
+            }
+
             $table_rows[] = [
                 "id" => $password_list->getId(),
                 "name" => $password_list->getName(),
                 "created_at" => $password_list->getCreatedAt()->getTimestamp(),
-                "url" => $password_list->getUrl(),
+                "url" => $url,
                 "active" => $password_list->isActive(),
                 "type" => $this->plugin->txt("type.{$password_list->getType()->value}"),
                 "actions" => $this->ui_renderer->render($this->ui_factory->dropdown()->standard($actions))
