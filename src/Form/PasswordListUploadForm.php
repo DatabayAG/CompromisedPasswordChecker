@@ -19,6 +19,7 @@ namespace ILIAS\Plugin\CompromisedPasswordChecker\Form;
 
 use ilCompromisedPasswordCheckerConfigGUI;
 use ilCompromisedPasswordCheckerPlugin;
+use ilFileInputGUI;
 use ilGlobalTemplateInterface;
 use ILIAS\DI\Container;
 use ILIAS\Plugin\CompromisedPasswordChecker\Enum\PluginConfigCommand;
@@ -57,6 +58,7 @@ class PasswordListUploadForm extends ilPropertyFormGUI
         );
         $method->setRequired(true);
         $method->addOption($this->buildUrlOption());
+        $method->addOption($this->buildFileOption());
         $method->addOption($this->buildManualOption());
         $method->setValue(PasswordListType::URL->value);
         $this->addItem($method);
@@ -80,6 +82,26 @@ class PasswordListUploadForm extends ilPropertyFormGUI
         );
         $url->setRequired(true);
         $option->addSubItem($url);
+
+        return $option;
+    }
+
+    private function buildFileOption(): ilRadioOption
+    {
+        $option = new ilRadioOption(
+            $this->plugin->txt("config.passwordList.upload.method.file.title"),
+            PasswordListType::FILE->value
+        );
+        $option->setInfo($this->plugin->txt("config.passwordList.upload.method.file.info"));
+
+
+        $file = new ilFileInputGUI(
+            $this->plugin->txt("config.passwordList.upload.method.file.title"),
+            "file"
+        );
+        $file->setSuffixes(["txt"]);
+        $file->setRequired(true);
+        $option->addSubItem($file);
 
         return $option;
     }

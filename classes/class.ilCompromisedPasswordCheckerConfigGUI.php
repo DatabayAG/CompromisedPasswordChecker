@@ -17,11 +17,12 @@ declare(strict_types=1);
 
 use ILIAS\DI\Container;
 use ILIAS\Filesystem\Stream\Streams;
+use ILIAS\FileUpload\Exception\IllegalStateException;
 use ILIAS\HTTP\Services;
+use ILIAS\Plugin\CompromisedPasswordChecker\Enum\PasswordListType;
 use ILIAS\Plugin\CompromisedPasswordChecker\Enum\PluginConfigCommand;
 use ILIAS\Plugin\CompromisedPasswordChecker\Enum\PluginConfigTab;
 use ILIAS\Plugin\CompromisedPasswordChecker\Enum\SupportedContentTypes;
-use ILIAS\Plugin\CompromisedPasswordChecker\Enum\PasswordListType;
 use ILIAS\Plugin\CompromisedPasswordChecker\Form\PasswordListUploadForm;
 use ILIAS\Plugin\CompromisedPasswordChecker\Form\PluginConfigForm;
 use ILIAS\Plugin\CompromisedPasswordChecker\Model\PasswordList;
@@ -36,6 +37,7 @@ use Symfony\Contracts\HttpClient\Exception\ClientExceptionInterface;
 use Symfony\Contracts\HttpClient\Exception\RedirectionExceptionInterface;
 use Symfony\Contracts\HttpClient\Exception\ServerExceptionInterface;
 use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;
+use ILIAS\FileUpload\FileUpload;
 
 require_once __DIR__ . "/../vendor/autoload.php";
 
@@ -55,6 +57,7 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
     private readonly ilLanguage $lng;
     private PasswordListRepository $password_list_repo;
     private ILIAS\ResourceStorage\Services $resource_storage;
+    private FileUpload $upload;
 
     public function __construct()
     {
@@ -68,6 +71,7 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
         $this->refinery = $this->dic->refinery();
         $this->lng = $this->dic->language();
         $this->resource_storage = $this->dic->resourceStorage();
+        $this->upload = $this->dic->upload();
 
         $this->plugin = ilCompromisedPasswordCheckerPlugin::getInstance();
         $this->password_list_repo = PasswordListRepository::getInstance();
@@ -358,6 +362,44 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
                     $this->ui_util->sendFailure($this->plugin->txt("config.passwordList.upload.failure"), true);
                     $this->showPasswordListUpload($form);
                     return;
+                }
+
+                break;
+            case PasswordListType::FILE:
+                $file_data = $form->getInput("file");
+                if ($this->upload->hasUploads() && $file_data["error"] === 0) {
+                    try {
+                        if (!$this->upload->hasBeenProcessed()) {
+                            $this->upload->process();
+                        }
+                        $upload_results = $this->upload->getResults();
+                    } catch (IllegalStateException) {
+                        $this->ui_util->sendFailure($this->plugin->txt("config.passwordList.upload.failure"), true);
+                        $this->showPasswordListUpload($form);
+                        return;
+                    }
+                }
+
+                $upload_result = $upload_results[$file_data["tmp_name"]] ?? null;
+
+                if ($upload_result && $upload_result->isOK()) {
+                    $content = file_get_contents($upload_result->getPath());
+                    $content = str_replace("\r\n", "\n", $content);
+
+                    $rid = $this->resource_storage->manage()->stream(
+                        Streams::ofString($content),
+                        new PasswordListUploadStakeholder()
+                    );
+
+                    $password_list = new PasswordList(
+                        $upload_result->getName(),
+                        new DateTime(),
+                        $rid->serialize(),
+                        false,
+                        PasswordListType::FILE,
+                        null
+                    );
+                    break;
                 }
 
                 break;

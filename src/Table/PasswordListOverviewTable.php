@@ -205,7 +205,7 @@ class PasswordListOverviewTable implements DataRetrieval
 
             $url = $password_list->getUrl();
 
-            if ($password_list->getType() === PasswordListType::MANUAL) {
+            if (in_array($password_list->getType(), [PasswordListType::MANUAL, PasswordListType::FILE], true)) {
                 $url = $this->resource_storage->consume()->src(new ResourceIdentification($password_list->getRid()))->getSrc();
             }
 

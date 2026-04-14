@@ -24,5 +24,6 @@ enum PasswordListType: string
 {
     case URL = "url";
     case MANUAL = "manual";
+    case FILE = "file";
     case UNKNOWN = "unknown";
 }
