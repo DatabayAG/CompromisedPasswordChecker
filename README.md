@@ -36,6 +36,18 @@
 5. Search for the **CompromisedPasswordChecker** plugin in the list of plugin and choose **Install** from the **Actions** drop-down.
 6. Choose **Activate** from the **Actions** dropdown.
 
+### Patch
+
+This plugin requires a patch to work properly.
+
+To apply the patch go to the ilias installation path (where **ilias.php**) is located.   
+Open a terminal and execute the ``git apply`` command.
+
+```bash
+cd /var/www/<ilias installation path>
+git apply public/Customizing/global/plugins/Services/UIComponent/UserInterfaceHook/CompromisedPasswordChecker/patch/check_password_compromised.patch
+```
+
 ## Usage
 
 ***ToDo***
