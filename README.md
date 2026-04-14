@@ -2,9 +2,9 @@
 
 ## Requirements
                                                                                                         
-| Component | Version(s)                     | Link                      |
-|-----------|--------------------------------|---------------------------|
-| PHP       | ![](https://img.shields.io/badge/8.2-blue.svg) ![](https://img.shields.io/badge/8.3-blue.svg)   | [PHP](https://php.net)    |
+| Component | Version(s)                                                                                             | Link                      |
+|-----------|--------------------------------------------------------------------------------------------------------|---------------------------|
+| PHP       | ![](https://img.shields.io/badge/8.2-blue.svg) ![](https://img.shields.io/badge/8.3-blue.svg)          | [PHP](https://php.net)    |
 | ILIAS     | ![](https://img.shields.io/badge/10-orange.svg) to ![](https://img.shields.io/badge/10.999-orange.svg) | [ILIAS](https://ilias.de) |
 
 ---
@@ -16,6 +16,7 @@
   * [Requirements](#requirements)
   * [Table of contents](#table-of-contents)
   * [Installation](#installation)
+    * [Patch](#patch)
   * [Usage](#usage)
 <!-- TOC -->
 
