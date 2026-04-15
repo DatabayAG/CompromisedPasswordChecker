@@ -75,7 +75,7 @@ class ilCompromisedPasswordCheckerPlugin extends ilUserInterfaceHookPlugin
     public function checkPassword(string $password): array
     {
         $errors = [];
-        $password_lists = PasswordListRepository::getInstance()->readAll(
+        $password_lists = (new PasswordListRepository())->readAll(
             ["active = 1"]
         );
 
@@ -156,7 +156,7 @@ class ilCompromisedPasswordCheckerPlugin extends ilUserInterfaceHookPlugin
 
     protected function beforeUninstall(): bool
     {
-        $password_list_repo = PasswordListRepository::getInstance();
+        $password_list_repo = new PasswordListRepository();
         foreach ($password_list_repo->readAll() as $password_list) {
             $this->resource_storage->manage()->remove(
                 new ResourceIdentification($password_list->getRid()),

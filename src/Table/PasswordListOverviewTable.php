@@ -81,7 +81,7 @@ class PasswordListOverviewTable implements DataRetrieval
 
         $this->table = $this->buildTable();
 
-        $this->repo = PasswordListRepository::getInstance($DIC->database());
+        $this->repo = new PasswordListRepository($DIC->database());
     }
 
     public function getRows(

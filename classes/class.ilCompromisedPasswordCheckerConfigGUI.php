@@ -74,7 +74,7 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
         $this->upload = $this->dic->upload();
 
         $this->plugin = ilCompromisedPasswordCheckerPlugin::getInstance();
-        $this->password_list_repo = PasswordListRepository::getInstance();
+        $this->password_list_repo = new PasswordListRepository();
     }
 
     public function showSettings(?PluginConfigForm $form = null): void

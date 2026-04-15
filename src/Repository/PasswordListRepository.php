@@ -26,7 +26,6 @@ use ILIAS\Plugin\CompromisedPasswordChecker\Model\PasswordList;
 
 class PasswordListRepository
 {
-    private static ?PasswordListRepository $instance = null;
     protected ilDBInterface $db;
 
     /** @var string */
@@ -34,20 +33,8 @@ class PasswordListRepository
 
     public function __construct(?ilDBInterface $db = null)
     {
-        if ($db) {
-            $this->db = $db;
-        } else {
-            global $DIC;
-            $this->db = $DIC->database();
-        }
-    }
-
-    public static function getInstance(?ilDBInterface $db = null): self
-    {
-        if (self::$instance) {
-            return self::$instance;
-        }
-        return self::$instance = new self($db);
+        global $DIC;
+        $this->db = $db ?? $DIC->database();
     }
 
     /**
