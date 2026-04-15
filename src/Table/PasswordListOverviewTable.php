@@ -143,16 +143,25 @@ class PasswordListOverviewTable implements DataRetrieval
         return $ui_table->data(
             "",
             [
-                "id" => $ui_table->column()->number($this->plugin->txt("config.passwordList.overview.table.id")),
-                "name" => $ui_table->column()->text($this->plugin->txt("config.passwordList.overview.table.name")),
-                "created_at" => $ui_table->column()->date(
-                    $this->plugin->txt("config.passwordList.overview.table.createdAt"),
-                    $date_format
-                ),
-                "url" => $ui_table->column()->text($this->plugin->txt("config.passwordList.overview.table.url")),
-                "active" => $ui_table->column()->status($this->plugin->txt("config.passwordList.overview.table.active")),
-                "type" => $ui_table->column()->text($this->plugin->txt("config.passwordList.overview.table.type")),
-                "actions" => $ui_table->column()->status($this->plugin->txt("config.passwordList.overview.table.actions")),
+                "id" => $ui_table->column()
+                    ->number($this->plugin->txt("config.passwordList.overview.table.id")),
+                "name" => $ui_table->column()
+                    ->text($this->plugin->txt("config.passwordList.overview.table.name")),
+                "created_at" => $ui_table->column()
+                    ->date(
+                        $this->plugin->txt("config.passwordList.overview.table.createdAt"),
+                        $date_format
+                    ),
+                "url" => $ui_table->column()
+                    ->text($this->plugin->txt("config.passwordList.overview.table.url"))
+                    ->withIsSortable(false),
+                "active" => $ui_table->column()
+                    ->status($this->plugin->txt("config.passwordList.overview.table.active")),
+                "type" => $ui_table->column()
+                    ->text($this->plugin->txt("config.passwordList.overview.table.type")),
+                "actions" => $ui_table->column()
+                    ->status($this->plugin->txt("config.passwordList.overview.table.actions"))
+                    ->withIsSortable(false),
             ],
             $this
         )
