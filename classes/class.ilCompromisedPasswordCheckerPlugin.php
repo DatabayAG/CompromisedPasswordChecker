@@ -97,11 +97,19 @@ class ilCompromisedPasswordCheckerPlugin extends ilUserInterfaceHookPlugin
                 continue;
             }
 
-            $file_content = $file_stream->getStream()->getContents();
+            $file_stream = $file_stream->getStream()->detach();
 
-            foreach (explode("\n", (string) $file_content) as $compromised_password) {
+            if (!$file_stream) {
+                $this->dic->logger()->root()->error(
+                    "An error occurred attempting to open password list file stream. Skipping password list"
+                );
+                continue;
+            }
+
+            while (($compromised_password = fgets($file_stream, 4096)) !== false) {
                 if (trim($password) === trim($compromised_password)) {
                     $errors[] = $this->txt("checker.failure.foundInPasswordList");
+                    fclose($file_stream);
                     break 2;
                 }
             }
