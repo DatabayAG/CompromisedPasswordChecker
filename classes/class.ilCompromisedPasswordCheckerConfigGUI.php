@@ -33,11 +33,6 @@ use ILIAS\Plugin\CompromisedPasswordChecker\Table\PasswordListOverviewTable;
 use ILIAS\Plugin\CompromisedPasswordChecker\Utils\UiUtil;
 use ILIAS\Refinery\Factory;
 use ILIAS\ResourceStorage\Identification\ResourceIdentification;
-use Symfony\Component\HttpClient\HttpClient;
-use Symfony\Contracts\HttpClient\Exception\ClientExceptionInterface;
-use Symfony\Contracts\HttpClient\Exception\RedirectionExceptionInterface;
-use Symfony\Contracts\HttpClient\Exception\ServerExceptionInterface;
-use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;
 
 require_once __DIR__ . "/../vendor/autoload.php";
 
@@ -296,15 +291,15 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
         switch ($method) {
             case PasswordListType::URL:
                 $url = $form->getInput("url");
-                $http_client = HttpClient::create();
 
                 try {
-                    $response = $http_client->request(
-                        "GET",
-                        $url
-                    );
+                    $curl = new ilCurlConnection($url);
+                    $curl->init();
+                    $curl->setOpt(CURLOPT_RETURNTRANSFER, true);
+                    $content = $curl->exec();
+                    $response_data = $curl->getInfo();
 
-                    $status_code = $response->getStatusCode();
+                    $status_code = $response_data["http_code"];
 
                     if ($status_code !== 200) {
                         $error_message = $this->plugin->txt("config.passwordList.upload.failure.code.$status_code");
@@ -316,7 +311,7 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
                         return;
                     }
 
-                    $content_type = $response->getHeaders()["content-type"][0];
+                    $content_type = $response_data["content_type"];
 
                     if (SupportedContentTypes::tryFrom($content_type) === null) {
                         $this->ui_util->sendFailure(sprintf(
@@ -327,8 +322,6 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
                         $this->showPasswordListUpload($form);
                         return;
                     }
-
-                    $content = $response->getContent();
 
                     if (!$content) {
                         $this->ui_util->sendFailure($this->plugin->txt("config.passwordList.upload.failure.empty"), true);
@@ -352,7 +345,7 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
                         PasswordListType::URL,
                         $url
                     );
-                } catch (TransportExceptionInterface|ClientExceptionInterface|RedirectionExceptionInterface|ServerExceptionInterface) {
+                } catch (ilCurlConnectionException) {
                     $this->ui_util->sendFailure($this->plugin->txt("config.passwordList.upload.failure"), true);
                     $this->showPasswordListUpload($form);
                     return;
@@ -414,6 +407,10 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
                     null
                 );
                 break;
+            case PasswordListType::UNKNOWN:
+                $this->ui_util->sendFailure($this->plugin->txt("config.passwordList.upload.failure"), true);
+                $this->showPasswordListUpload($form);
+                return;
         }
 
         if (!$password_list) {
