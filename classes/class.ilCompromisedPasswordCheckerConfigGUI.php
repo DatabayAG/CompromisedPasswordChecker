@@ -23,7 +23,6 @@ use ILIAS\HTTP\Services;
 use ILIAS\Plugin\CompromisedPasswordChecker\Enum\PasswordListType;
 use ILIAS\Plugin\CompromisedPasswordChecker\Enum\PluginConfigCommand;
 use ILIAS\Plugin\CompromisedPasswordChecker\Enum\PluginConfigTab;
-use ILIAS\Plugin\CompromisedPasswordChecker\Enum\SupportedContentTypes;
 use ILIAS\Plugin\CompromisedPasswordChecker\Form\PasswordListUploadForm;
 use ILIAS\Plugin\CompromisedPasswordChecker\Form\PluginConfigForm;
 use ILIAS\Plugin\CompromisedPasswordChecker\Model\PasswordList;
@@ -311,19 +310,18 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
                         return;
                     }
 
-                    $content_type = $response_data["content_type"];
+                    $content = mb_convert_encoding($content, "UTF-8", mb_detect_encoding($content));
 
-                    if (SupportedContentTypes::tryFrom($content_type) === null) {
-                        $this->ui_util->sendFailure(sprintf(
+                    if ($content === false) {
+                        $this->ui_util->sendFailure(
                             $this->plugin->txt("config.passwordList.upload.failure.invalidContentType"),
-                            $content_type,
-                            implode("<br>", array_map(static fn(SupportedContentTypes $content_type): string => "<li>$content_type->value</li>", SupportedContentTypes::cases()))
-                        ), true);
+                            true
+                        );
                         $this->showPasswordListUpload($form);
                         return;
                     }
 
-                    if (!$content) {
+                    if ($content === "") {
                         $this->ui_util->sendFailure($this->plugin->txt("config.passwordList.upload.failure.empty"), true);
                         $this->showPasswordListUpload($form);
                         return;

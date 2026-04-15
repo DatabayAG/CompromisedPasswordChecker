@@ -29,7 +29,7 @@ config.passwordList.upload.title#:#Upload a new Password list
 
 config.passwordList.upload.failure#:#Upload failed.
 config.passwordList.upload.failure.code.404#:#File not found
-config.passwordList.upload.failure.invalidContentType#:#Received <strong>%s</strong> as content-type expected one of: <ul>%s</ul>
+config.passwordList.upload.failure.invalidContentType#:#Could not convert received content to UTF-8.
 config.passwordList.upload.failure.empty#:#The returned content was empty.
 
 config.passwordList.upload.success#:#Uploaded file successfully as ID <strong>%s</strong>
