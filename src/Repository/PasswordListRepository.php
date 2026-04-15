@@ -47,6 +47,14 @@ class PasswordListRepository
         string $order_direction = "DESC",
     ): array {
 
+        if (!in_array($order_field, ["created_at", "id", "name", "active", "type"], true)) {
+            $order_field = "created_at";
+        }
+
+        if (!in_array($order_direction, ["ASC", "DESC"], true)) {
+            $order_direction = "DESC";
+        }
+
         if ($range) {
             $this->db->setLimit($range->getLength(), $range->getStart());
         }
