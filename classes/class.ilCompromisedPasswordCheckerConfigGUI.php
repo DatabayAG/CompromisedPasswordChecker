@@ -183,7 +183,7 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
         foreach ($password_list_ids as $password_list_id) {
             $password_list = $this->password_list_repo->read($password_list_id);
             if (!$password_list) {
-                $ids_not_deleted[] = $password_list->getId();
+                $ids_not_deleted[] = $password_list_id;
                 continue;
             }
             $this->resource_storage->manage()->remove(
