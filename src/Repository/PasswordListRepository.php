@@ -174,7 +174,7 @@ class PasswordListRepository
             (new DateTime())->setTimestamp((int) $row["created_at"]),
             $row["rid"],
             (bool) $row["active"],
-            PasswordListType::tryFrom($row["type"]) ?? PasswordListType::INVALID,
+            PasswordListType::tryFrom($row["type"]) ?? PasswordListType::UNKNOWN,
             $row["url"]
         ))->setId((int) $row["id"]);
     }
