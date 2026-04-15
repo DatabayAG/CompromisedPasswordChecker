@@ -100,7 +100,7 @@ class ilCompromisedPasswordCheckerPlugin extends ilUserInterfaceHookPlugin
             $file_content = $file_stream->getStream()->getContents();
 
             foreach (explode("\n", (string) $file_content) as $compromised_password) {
-                if ($password === $compromised_password) {
+                if (trim($password) === trim($compromised_password)) {
                     $errors[] = $this->txt("checker.failure.foundInPasswordList");
                     break 2;
                 }
