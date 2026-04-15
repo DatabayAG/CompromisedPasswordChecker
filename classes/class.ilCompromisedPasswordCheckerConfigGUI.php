@@ -360,21 +360,20 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
 
                 break;
             case PasswordListType::FILE:
+                $upload_result = null;
                 $file_data = $form->getInput("file");
                 if ($this->upload->hasUploads() && $file_data["error"] === 0) {
                     try {
                         if (!$this->upload->hasBeenProcessed()) {
                             $this->upload->process();
                         }
-                        $upload_results = $this->upload->getResults();
+                        $upload_result = $this->upload->getResults()[$file_data["tmp_name"]] ?? null;
                     } catch (IllegalStateException) {
                         $this->ui_util->sendFailure($this->plugin->txt("config.passwordList.upload.failure"), true);
                         $this->showPasswordListUpload($form);
                         return;
                     }
                 }
-
-                $upload_result = $upload_results[$file_data["tmp_name"]] ?? null;
 
                 if ($upload_result && $upload_result->isOK()) {
                     $content = file_get_contents($upload_result->getPath());
