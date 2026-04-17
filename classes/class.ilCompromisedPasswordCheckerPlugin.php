@@ -23,6 +23,7 @@ require_once __DIR__ . "/../vendor/autoload.php";
 use ILIAS\DI\Container;
 use ILIAS\Plugin\CompromisedPasswordChecker\Enum\PluginAsset;
 use ILIAS\Plugin\CompromisedPasswordChecker\Model\PluginConfig;
+use ILIAS\Plugin\CompromisedPasswordChecker\Renderer\CompromisedPasswordCheckerRenderer;
 use ILIAS\Plugin\CompromisedPasswordChecker\Repository\PasswordListRepository;
 use ILIAS\Plugin\CompromisedPasswordChecker\Stakeholder\PasswordListStakeholder;
 use ILIAS\Plugin\CompromisedPasswordChecker\Utils\UiUtil;
@@ -176,6 +177,18 @@ class ilCompromisedPasswordCheckerPlugin extends ilUserInterfaceHookPlugin
         $this->settings->deleteAll();
 
         return parent::beforeUninstall();
+    }
+
+    public function exchangeUIRendererAfterInitialization(Container $dic): Closure
+    {
+        $renderer = $dic->raw("ui.renderer");
+        if (!$this->isActive()) {
+            return $renderer;
+        }
+
+        return static function () use ($dic, $renderer): CompromisedPasswordCheckerRenderer {
+            return new CompromisedPasswordCheckerRenderer($dic, $renderer);
+        };
     }
 
     public function getRelativeDirectory(): string
