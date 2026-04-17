@@ -4,7 +4,7 @@ general.update.success#:#Update successful
 general.update.failed#:#Update failed
 general.plugin.settings#:#Plugin Settings
 general.plugin.notActivated#:#Plugin is not active, yet. Please activate it.
-general.plugin.requiredParameterMissing#:#A required parameter could not be found.
+general.plugin.requiredParameterMissing#:#The parameter "%s" could not be found in the request but is required.
 
 config.tab.passwordList.main#:#Password-Lists
 config.tab.passwordList.overview#:#Overview

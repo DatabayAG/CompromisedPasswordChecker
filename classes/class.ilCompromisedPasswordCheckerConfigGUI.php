@@ -128,7 +128,10 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
         );
 
         if ($password_list_ids === []) {
-            $this->ui_util->sendFailure($this->plugin->txt("general.plugin.requiredParameterMissing"), true);
+            $this->ui_util->sendFailure(sprintf(
+                $this->plugin->txt("general.plugin.requiredParameterMissing"),
+                $post_var
+            ), true);
             $this->ctrl->redirectByClass(self::class, PluginConfigCommand::SHOW_PASSWORD_LIST_OVERVIEW->value);
         }
 
@@ -168,7 +171,10 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
         );
 
         if ($password_list_ids === []) {
-            $this->ui_util->sendFailure($this->plugin->txt("general.plugin.requiredParameterMissing"), true);
+            $this->ui_util->sendFailure(sprintf(
+                $this->plugin->txt("general.plugin.requiredParameterMissing"),
+                $post_var
+            ), true);
             $this->ctrl->redirectByClass(self::class, PluginConfigCommand::SHOW_PASSWORD_LIST_OVERVIEW->value);
         }
 
@@ -246,7 +252,10 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
         );
 
         if ($password_list_id === null) {
-            $this->ui_util->sendFailure($this->plugin->txt("general.plugin.requiredParameterMissing"), true);
+            $this->ui_util->sendFailure(sprintf(
+                $this->plugin->txt("general.plugin.requiredParameterMissing"),
+                "pass_list_id"
+            ), true);
             $this->ctrl->redirectByClass(self::class, PluginConfigCommand::SHOW_PASSWORD_LIST_OVERVIEW->value);
         }
 
