@@ -31,7 +31,7 @@ class ilCompromisedPasswordCheckerUIHookGUI extends ilUIHookPluginGUI
     private readonly ilCompromisedPasswordCheckerPlugin $plugin;
     private readonly Container $dic;
     private readonly ilCtrlInterface $ctrl;
-    private UiUtil $ui_util;
+    private readonly UiUtil $ui_util;
 
     public function __construct()
     {

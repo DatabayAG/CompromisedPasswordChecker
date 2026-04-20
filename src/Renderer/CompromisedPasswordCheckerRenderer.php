@@ -36,9 +36,9 @@ use ReflectionException;
 
 class CompromisedPasswordCheckerRenderer extends DecoratedRenderer
 {
-    private ilCompromisedPasswordCheckerPlugin $plugin;
-    private ilCtrlInterface $ctrl;
-    private Factory $refinery;
+    private readonly ilCompromisedPasswordCheckerPlugin $plugin;
+    private readonly ilCtrlInterface $ctrl;
+    private readonly Factory $refinery;
 
     public function __construct(private readonly Container $dic, Closure $closure)
     {
