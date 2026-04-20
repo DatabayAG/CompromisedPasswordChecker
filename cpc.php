@@ -14,7 +14,7 @@ try {
         throw new Exception("No command received");
     }
 
-    ilSession::set('used_external_auth_mode', "cpc-password-check");
+    ilSession::set("used_external_auth_mode", "cpc-password-check");
     ilContext::init(ilContext::CONTEXT_SOAP);
     ilInitialisation::initILIAS();
 

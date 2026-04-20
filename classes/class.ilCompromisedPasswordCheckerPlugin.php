@@ -120,7 +120,7 @@ class ilCompromisedPasswordCheckerPlugin extends ilUserInterfaceHookPlugin
         return $errors;
     }
 
-    public function checkPasswordBeforeSubmitRequest(bool $cpc_endpoint_request = false): void
+    public function checkPasswordBeforeSubmitRequest(): void
     {
         $http_wrapper = $this->dic->http()->wrapper();
         $refinery = $this->dic->refinery();

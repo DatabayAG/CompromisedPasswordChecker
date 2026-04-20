@@ -37,12 +37,12 @@ class CoreRequestForwarder
         $this->http = $http;
     }
 
-    private function flatten(array $post, string $prefix = ''): array
+    private function flatten(array $post, string $prefix = ""): array
     {
         $result = [];
         foreach ($post as $key => $value) {
             if (is_array($value)) {
-                $result += $this->flatten($value, $prefix . $key . '.');
+                $result += $this->flatten($value, $prefix . $key . ".");
             } else {
                 $result[$prefix . $key] = $value;
             }
@@ -56,12 +56,12 @@ class CoreRequestForwarder
         $result = [];
         $flattened = $this->flatten($post);
         foreach ($flattened as $key => $value) {
-            $parts = explode('.', (string) $key);
+            $parts = explode(".", (string) $key);
             $i = 0;
-            $new_key = '';
+            $new_key = "";
             foreach ($parts as $part) {
                 if ($i !== 0) {
-                    $part = '[' . $part . ']';
+                    $part = "[$part]";
                 }
                 $new_key .= $part;
                 $i++;
@@ -94,7 +94,7 @@ class CoreRequestForwarder
      */
     public function forwardPostUrl(string $url, ?string $cmd = null, array $fields_to_exclude = []): void
     {
-        $fields = '';
+        $fields = "";
         foreach ($this->post2HtmlName((array) $this->http->request()->getParsedBody()) as $param_name => $param_value) {
             if (in_array($param_name, $fields_to_exclude, true)) {
                 continue;
@@ -154,9 +154,9 @@ MSG;
      */
     public function forward(string $command, array $class_array): void
     {
-        if ('GET' === $this->http->request()->getMethod()) {
+        if ("GET" === $this->http->request()->getMethod()) {
             $this->forwardGet($command, $class_array);
-        } elseif ('POST' === $this->http->request()->getMethod()) {
+        } elseif ("POST" === $this->http->request()->getMethod()) {
             $this->forwardPostCommand($command, $class_array);
         }
     }
