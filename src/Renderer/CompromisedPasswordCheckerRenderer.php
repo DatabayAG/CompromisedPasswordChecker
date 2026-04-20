@@ -75,8 +75,8 @@ class CompromisedPasswordCheckerRenderer extends DecoratedRenderer
             $component instanceof StandardForm
             && str_contains($component->getPostURL(), "cmd=savePassword")
         ) {
-            $post_url = $component->getPostURL();
-            $fallback_url = $this->dic->http()->request()->getRequestTarget();
+            $post_url = ILIAS_HTTP_PATH . "/" . $component->getPostURL();
+            $fallback_url = ILIAS_HTTP_PATH . "/" . $this->dic->http()->request()->getRequestTarget();
 
             //Replace post url
             $refl_class = new ReflectionClass($component);
