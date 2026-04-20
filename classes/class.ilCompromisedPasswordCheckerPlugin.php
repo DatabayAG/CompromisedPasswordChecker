@@ -26,6 +26,7 @@ use ILIAS\Plugin\CompromisedPasswordChecker\Model\PluginConfig;
 use ILIAS\Plugin\CompromisedPasswordChecker\Renderer\CompromisedPasswordCheckerRenderer;
 use ILIAS\Plugin\CompromisedPasswordChecker\Repository\PasswordListRepository;
 use ILIAS\Plugin\CompromisedPasswordChecker\Stakeholder\PasswordListStakeholder;
+use ILIAS\Plugin\CompromisedPasswordChecker\Utils\CoreRequestForwarder;
 use ILIAS\Plugin\CompromisedPasswordChecker\Utils\UiUtil;
 use ILIAS\ResourceStorage\Identification\ResourceIdentification;
 use ILIAS\ResourceStorage\Services as ResourceStorage;
@@ -117,6 +118,72 @@ class ilCompromisedPasswordCheckerPlugin extends ilUserInterfaceHookPlugin
         }
 
         return $errors;
+    }
+
+    public function checkPasswordBeforeSubmitRequest(bool $cpc_endpoint_request = false): void
+    {
+        $http_wrapper = $this->dic->http()->wrapper();
+        $refinery = $this->dic->refinery();
+        $ctrl = $this->dic->ctrl();
+
+        $new_password_field_name = $http_wrapper->post()->retrieve(
+            "{$this->getId()}_new_password_field_name",
+            $refinery->byTrying([
+                $refinery->kindlyTo()->string(),
+                $refinery->always(null)
+            ])
+        );
+
+        $post_url = $http_wrapper->post()->retrieve(
+            "{$this->getId()}_post_url",
+            $refinery->byTrying([
+                $refinery->kindlyTo()->string(),
+                $refinery->always(null)
+            ])
+        );
+
+        $fallback_url = $http_wrapper->post()->retrieve(
+            "{$this->getId()}_fallback_url",
+            $refinery->byTrying([
+                $refinery->kindlyTo()->string(),
+                $refinery->always($this->dic->ctrl()->getLinkTargetByClass(ilDashboardGUI::class, "show"))
+            ])
+        );
+
+        if (!$new_password_field_name || !$post_url) {
+            $ctrl->redirectToURL($fallback_url);
+        }
+
+        $password = $http_wrapper->post()->retrieve(
+            $new_password_field_name,
+            $refinery->byTrying([
+                $refinery->kindlyTo()->string(),
+                $refinery->always(null)
+            ])
+        );
+
+        if ($password === null) {
+            $ctrl->redirectToURL($fallback_url);
+        }
+
+        $cpc_plugin_errors = $this->checkPassword($password);
+
+        if ($cpc_plugin_errors === []) {
+            $core_request_forwarder = new CoreRequestForwarder($ctrl, $this->dic->http());
+            $core_request_forwarder->forwardPostUrl(
+                $post_url,
+                null,
+                [
+                    "{$this->getId()}_new_password_field_name",
+                    "{$this->getId()}_post_url"
+                ]
+            );
+        }
+
+        $error_message = implode("<br>", $cpc_plugin_errors);
+
+        $this->ui_util->sendFailure($error_message, true);
+        $ctrl->redirectToURL($fallback_url);
     }
 
     public function getPluginConfig(): PluginConfig
