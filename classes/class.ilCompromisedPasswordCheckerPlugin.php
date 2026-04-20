@@ -155,7 +155,19 @@ class ilCompromisedPasswordCheckerPlugin extends ilUserInterfaceHookPlugin
             $fallback_url = $ilias_http_path . "/" . $this->dic->ctrl()->getLinkTargetByClass(ilDashboardGUI::class, "show");
         }
 
-        if (!$new_password_field_name || !$post_url) {
+        if (!$new_password_field_name) {
+            $this->ui_util->sendFailure(sprintf(
+                $this->txt("general.plugin.requiredParameterMissing"),
+                "new_password_field_name"
+            ), true);
+            $ctrl->redirectToURL($fallback_url);
+        }
+
+        if (!$post_url) {
+            $this->ui_util->sendFailure(sprintf(
+                $this->txt("general.plugin.requiredParameterMissing"),
+                "post_url"
+            ), true);
             $ctrl->redirectToURL($fallback_url);
         }
 
@@ -167,7 +179,11 @@ class ilCompromisedPasswordCheckerPlugin extends ilUserInterfaceHookPlugin
             ])
         );
 
-        if ($password === null) {
+        if (!$password) {
+            $this->ui_util->sendFailure(sprintf(
+                $this->txt("general.plugin.requiredParameterMissing"),
+                "password"
+            ), true);
             $ctrl->redirectToURL($fallback_url);
         }
 
