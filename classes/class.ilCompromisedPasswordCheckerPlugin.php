@@ -146,9 +146,14 @@ class ilCompromisedPasswordCheckerPlugin extends ilUserInterfaceHookPlugin
             "{$this->getId()}_fallback_url",
             $refinery->byTrying([
                 $refinery->kindlyTo()->string(),
-                $refinery->always($this->dic->ctrl()->getLinkTargetByClass(ilDashboardGUI::class, "show"))
+                $refinery->always(null)
             ])
         );
+
+        if (!$fallback_url) {
+            $ilias_http_path = trim(str_replace($this->getRelativeDirectory(), "", ilUtil::_getHttpPath()), "/");
+            $fallback_url = $ilias_http_path . "/" . $this->dic->ctrl()->getLinkTargetByClass(ilDashboardGUI::class, "show");
+        }
 
         if (!$new_password_field_name || !$post_url) {
             $ctrl->redirectToURL($fallback_url);

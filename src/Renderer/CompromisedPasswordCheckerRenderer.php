@@ -22,8 +22,6 @@ namespace ILIAS\Plugin\CompromisedPasswordChecker\Renderer;
 
 use Closure;
 use ilCompromisedPasswordCheckerPlugin;
-use ilCompromisedPasswordCheckerUIHookGUI;
-use ilCtrlException;
 use ilCtrlInterface;
 use ILIAS\DI\Container;
 use ILIAS\Refinery\Factory;
@@ -33,7 +31,6 @@ use ILIAS\UI\Implementation\Component\Input\Field\Password;
 use ILIAS\UI\Implementation\Render\DecoratedRenderer;
 use ILIAS\UI\Renderer;
 use ilLocalUserPasswordSettingsGUI;
-use ilUIPluginRouterGUI;
 use ReflectionClass;
 use ReflectionException;
 
@@ -67,7 +64,6 @@ class CompromisedPasswordCheckerRenderer extends DecoratedRenderer
     /**
      * @param Component[]|Component $component
      * @throws ReflectionException
-     * @throws ilCtrlException
      */
     private function manipulateUserPasswordChangeForm(array|Component $component, Renderer $root): ?string
     {
@@ -81,17 +77,17 @@ class CompromisedPasswordCheckerRenderer extends DecoratedRenderer
             //Replace post url
             $refl_class = new ReflectionClass($component);
             $set_post_url_method = $refl_class->getMethod("setPostURL");
-            $set_post_url_method->invoke($component, $this->ctrl->getLinkTargetByClass(
-                [ilUIPluginRouterGUI::class, ilCompromisedPasswordCheckerUIHookGUI::class],
-                "checkPasswordBeforeSubmit"
-            ));
+            $set_post_url_method->invoke(
+                $component,
+                ILIAS_HTTP_PATH . "/" . $this->plugin->getRelativeDirectory() . "/cpc.php?cmd=checkPasswordBeforeSubmit"
+            );
 
             $rendered_content = $this->renderDefault($component, $root);
 
             return str_replace(
                 "</form>",
-                "<input type='hidden' name='{$this->plugin->getId()}_post_url' value='{$post_url}'>"
-                . "<input type='hidden' name='{$this->plugin->getId()}_fallback_url' value='{$fallback_url}'>"
+                "<input type='hidden' name='{$this->plugin->getId()}_post_url' value='$post_url'>"
+                . "<input type='hidden' name='{$this->plugin->getId()}_fallback_url' value='$fallback_url'>"
                 . "</form>",
                 $rendered_content
             );
