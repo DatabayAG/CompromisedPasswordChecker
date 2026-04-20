@@ -16,6 +16,7 @@
   * [Requirements](#requirements)
   * [Table of contents](#table-of-contents)
   * [Installation](#installation)
+  * [Supported forms/views](#supported-formsviews)
   * [Usage](#usage)
 <!-- TOC -->
 
@@ -35,6 +36,11 @@
 4. Select **Plugins** in **Extending ILIAS** inside the **Administration** main menu.
 5. Search for the **CompromisedPasswordChecker** plugin in the list of plugin and choose **Install** from the **Actions** drop-down.
 6. Choose **Activate** from the **Actions** dropdown.
+
+## Supported forms/views
+
+- Changing password after initial user creation.
+- Changing password through user profile settings.
 
 ## Usage
 
