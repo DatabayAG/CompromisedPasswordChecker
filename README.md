@@ -16,7 +16,6 @@
   * [Requirements](#requirements)
   * [Table of contents](#table-of-contents)
   * [Installation](#installation)
-    * [Patch](#patch)
   * [Usage](#usage)
 <!-- TOC -->
 
