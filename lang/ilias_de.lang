@@ -4,4 +4,45 @@ general.update.success#:#Aktualisierung erfolgreich
 general.update.failed#:#Aktualisierung fehlgeschlagen
 general.plugin.settings#:#Plugin-Einstellungen
 general.plugin.notActivated#:#Das Plugin ist nicht aktiviert. Bitte aktivieren Sie dieses zunächst.
-general.plugin.requiredParameterMissing#:#Ein benötigter Parameter konnte nicht gefunden werden.
+general.plugin.requiredParameterMissing#:#Der Parameter "%s" wurde in der Anfrage nicht gefunden, ist jedoch erforderlich.
+
+config.tab.passwordList.main#:#Passwort-Listen
+config.tab.passwordList.overview#:#Übersicht
+config.tab.passwordList.upload#:#Hochladen
+
+config.passwordList.overview.table.id#:#ID
+config.passwordList.overview.table.name#:#Name
+config.passwordList.overview.table.createdAt#:#Hochgeladen
+config.passwordList.overview.table.url#:#URL
+config.passwordList.overview.table.active#:#Aktiv
+config.passwordList.overview.table.type#:#Typ
+config.passwordList.overview.table.actions#:#Aktionen
+
+config.passwordList.overview.delete#:#Löschen
+config.passwordList.overview.delete.confirm#:#Sind Sie sicher, dass Sie die folgenden Passwort-Listen löschen wollen?
+config.passwordList.overview.delete.success#:#Die folgenden Passwort-Listen wurden gelöscht: <br><ul>%s</ul>
+config.passwordList.overview.delete.failure#:#Die folgenden Passwort-Listen konnten nicht gelöscht werden: <br><ul>%s</ul>
+config.passwordList.overview.activate#:#Aktivieren
+config.passwordList.overview.deactivate#:#Deaktivieren
+
+config.passwordList.upload.title#:#Neue Passwort-Liste hochladen
+
+config.passwordList.upload.failure#:#Hochladen fehlgeschlagen.
+config.passwordList.upload.failure.code.404#:#Datei nicht gefunden.
+config.passwordList.upload.failure.invalidContentType#:#Der empfangene Inhalt konnte nicht in UTF-8 konvertiert werden.
+config.passwordList.upload.failure.empty#:#Der zurückgegebene Inhalt war leer.
+
+config.passwordList.upload.success#:#Datei erfolgreich hochladen als ID <strong>%s</strong>
+
+config.passwordList.upload.method#:#Methode
+config.passwordList.upload.method.url.title#:#URL
+config.passwordList.upload.method.url.info#:#Externe URL herunterladen.<br>Die URL muss eine Datei liefern die pro Zeile <strong>1</strong> Passwort enthält.<br><br>Beispiel: <span style="color: blue;">https://raw.githubusercontent.com/nixawk/fuzzdb/refs/heads/master/bruteforce/passwds/12306-top100.txt</span>
+
+config.passwordList.upload.method.file.title#:#Datei
+config.passwordList.upload.method.file.info#:#Datei mit <strong>1</strong> Passwort pro Zeile.
+
+config.passwordList.upload.method.manual.title#:#Manuell
+config.passwordList.upload.method.manual.entries#:#Einträge
+config.passwordList.upload.method.manual.info#:#Einträge manuell hinzufügen. <strong>1</strong> Passwort pro Zeile.
+
+checker.failure.foundInPasswordList#:#Das von Ihnen eingegebene Passwort wurde in einer Liste kompromittierter Passwörter gefunden. Bitte wählen Sie ein anderes!

@@ -21,6 +21,7 @@ declare(strict_types=1);
 require_once __DIR__ . "/../vendor/autoload.php";
 
 use ILIAS\DI\Container;
+use ILIAS\Plugin\CompromisedPasswordChecker\Utils\UiUtil;
 
 /**
  * @ilCtrl_isCalledBy ilCompromisedPasswordCheckerUIHookGUI: ilUIPluginRouterGUI
@@ -30,12 +31,35 @@ class ilCompromisedPasswordCheckerUIHookGUI extends ilUIHookPluginGUI
     private readonly ilCompromisedPasswordCheckerPlugin $plugin;
     private readonly Container $dic;
     private readonly ilCtrlInterface $ctrl;
+    private readonly UiUtil $ui_util;
 
     public function __construct()
     {
         $this->plugin = ilCompromisedPasswordCheckerPlugin::getInstance();
         $this->dic = $this->plugin->dic;
         $this->ctrl = $this->dic->ctrl();
+        $this->ui_util = new UiUtil();
+    }
+
+    public function checkPasswordBeforeSubmit(): void
+    {
+        $this->plugin->checkPasswordBeforeSubmitRequest();
+    }
+
+    public function executeCommand(): void
+    {
+        $cmd = $this->ctrl->getCmd();
+
+        if (method_exists($this, $cmd) && (new ReflectionMethod($this, $cmd))->isPublic()) {
+            $this->{$cmd}();
+        } else {
+            $this->dic->ui()->mainTemplate()->setOnScreenMessage(
+                ilGlobalTemplateInterface::MESSAGE_TYPE_FAILURE,
+                sprintf($this->plugin->txt("general.cmd.notFound"), $cmd),
+                true
+            );
+            $this->plugin->redirectToHome();
+        }
     }
 
     public function getHTML($a_comp, $a_part, $a_par = []): array

@@ -2,9 +2,9 @@
 
 ## Requirements
                                                                                                         
-| Component | Version(s)                     | Link                      |
-|-----------|--------------------------------|---------------------------|
-| PHP       | ![](https://img.shields.io/badge/8.2-blue.svg) ![](https://img.shields.io/badge/8.3-blue.svg)   | [PHP](https://php.net)    |
+| Component | Version(s)                                                                                             | Link                      |
+|-----------|--------------------------------------------------------------------------------------------------------|---------------------------|
+| PHP       | ![](https://img.shields.io/badge/8.2-blue.svg) ![](https://img.shields.io/badge/8.3-blue.svg)          | [PHP](https://php.net)    |
 | ILIAS     | ![](https://img.shields.io/badge/10-orange.svg) to ![](https://img.shields.io/badge/10.999-orange.svg) | [ILIAS](https://ilias.de) |
 
 ---
@@ -16,6 +16,7 @@
   * [Requirements](#requirements)
   * [Table of contents](#table-of-contents)
   * [Installation](#installation)
+  * [Supported forms/views](#supported-formsviews)
   * [Usage](#usage)
 <!-- TOC -->
 
@@ -36,6 +37,17 @@
 5. Search for the **CompromisedPasswordChecker** plugin in the list of plugin and choose **Install** from the **Actions** drop-down.
 6. Choose **Activate** from the **Actions** dropdown.
 
+## Supported forms/views
+
+- Changing password after initial user creation.
+- Changing password through user profile settings.
+
 ## Usage
 
-***ToDo***
+1. Open the plugin configuration and switch to the **Password-Lists** tab.
+2. Switch to the **Upload** sub-tab.
+3. Choose between the available options, fill out the form and submit it.
+4. You will be redirected back to the **Overview** sub-tab and a new password list will be available in the table.
+5. Activate the new password-list.
+6. If a user enters a password into a password field on the plattform. The entered password will be checked against all activated password-lists.  
+   If the password is found in a list. The password is denied and the user is shown an error message.
