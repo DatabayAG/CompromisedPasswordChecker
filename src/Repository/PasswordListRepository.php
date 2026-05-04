@@ -28,8 +28,7 @@ class PasswordListRepository
 {
     protected ilDBInterface $db;
 
-    /** @var string */
-    public const TABLE_NAME = "cpc_pass_list";
+    public const string TABLE_NAME = "cpc_pass_list";
 
     public function __construct(?ilDBInterface $db = null)
     {
