@@ -17,7 +17,7 @@
   },
   "require": {
     "php": "^8.3 || ^8.4",
-    "mbeym/ilias-config-loader": "10.*"
+    "mbeym/ilias-config-loader": "11.*"
   },
   "require-dev": {
     "roave/security-advisories": "dev-latest",

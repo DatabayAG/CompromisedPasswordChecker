@@ -4,18 +4,18 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "1dad97a115e8632829051693e2ca708c",
+    "content-hash": "6563ff5ffbe8c92d7786df35324cc0a1",
     "packages": [
         {
             "name": "mbeym/ilias-config-loader",
-            "version": "10.0.3",
+            "version": "11.0.0",
             "source": {
                 "type": "git",
                 "url": "https://public-deploy:AN-vXiUY9q8e5ZKetPAw@gitlab.databay.de/mbeym/IliasConfigLoader",
-                "reference": "b80862973ef7fae678681f6580a3fe89d6c8f1a8"
+                "reference": "945f78d2db9eef955ccaaa6fa26acd2b44e08ecf"
             },
             "require": {
-                "php": "^8.2 || ^8.3"
+                "php": "^8.3 || ^8.4"
             },
             "require-dev": {
                 "captainhook/captainhook": "^5.23",
@@ -41,7 +41,7 @@
                 }
             ],
             "description": "A utility for easily loading plugin config data from and to object, ",
-            "time": "2025-11-26T12:20:56+00:00"
+            "time": "2026-05-04T10:44:14+00:00"
         }
     ],
     "packages-dev": [
