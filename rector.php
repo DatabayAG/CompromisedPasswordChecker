@@ -29,9 +29,9 @@ return RectorConfig::configure()
         __DIR__ . '/src',
     ])
     ->withoutParallel()
-    ->withPhpVersion(PhpVersion::PHP_82)
+    ->withPhpVersion(PhpVersion::PHP_83)
     ->withSets([
-        SetList::PHP_82,
         SetList::PHP_83,
-        LevelSetList::UP_TO_PHP_82,
+        SetList::PHP_84,
+        LevelSetList::UP_TO_PHP_83,
     ]);
