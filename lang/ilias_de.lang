@@ -16,6 +16,7 @@ config.passwordList.overview.table.createdAt#:#Hochgeladen
 config.passwordList.overview.table.url#:#URL
 config.passwordList.overview.table.active#:#Aktiv
 config.passwordList.overview.table.type#:#Typ
+config.passwordList.overview.table.comparison_type#:#Vergleichstyp
 config.passwordList.overview.table.actions#:#Aktionen
 
 config.passwordList.overview.delete#:#Löschen
@@ -44,5 +45,11 @@ config.passwordList.upload.method.file.info#:#Datei mit <strong>1</strong> Passw
 config.passwordList.upload.method.manual.title#:#Manuell
 config.passwordList.upload.method.manual.entries#:#Einträge
 config.passwordList.upload.method.manual.info#:#Einträge manuell hinzufügen. <strong>1</strong> Passwort pro Zeile.
+
+config.passwordList.upload.comparison.type.title#:#Vergleichstyp
+config.passwordList.upload.comparison.type.equals.title#:#Entspricht
+config.passwordList.upload.comparison.type.equals.info#:#Ein Passwort aus der Passwortliste entspricht <strong>exakt</strong> dem eingegebenen Passwort.
+config.passwordList.upload.comparison.type.contains.title#:#Enthält
+config.passwordList.upload.comparison.type.contains.info#:#Ein Passwort aus der Passwortliste ist <strong>enthalten</strong> im eingegebenen Passwort.
 
 checker.failure.foundInPasswordList#:#Das von Ihnen eingegebene Passwort wurde in einer Liste kompromittierter Passwörter gefunden. Bitte wählen Sie ein anderes!

@@ -20,6 +20,7 @@ use ILIAS\Filesystem\Stream\Streams;
 use ILIAS\FileUpload\Exception\IllegalStateException;
 use ILIAS\FileUpload\FileUpload;
 use ILIAS\HTTP\Services;
+use ILIAS\Plugin\CompromisedPasswordChecker\Enum\PasswordListComparisonType;
 use ILIAS\Plugin\CompromisedPasswordChecker\Enum\PasswordListType;
 use ILIAS\Plugin\CompromisedPasswordChecker\Enum\PluginConfigCommand;
 use ILIAS\Plugin\CompromisedPasswordChecker\Enum\PluginConfigTab;
@@ -294,6 +295,8 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
         $form->setValuesByPost();
 
         $method = PasswordListType::from($form->getInput("method"));
+        $comparison_method = PasswordListComparisonType::tryFrom($form->getInput("comparison_type"))
+            ?? PasswordListComparisonType::EQUALS;
 
         $password_list = null;
         switch ($method) {
@@ -350,6 +353,7 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
                         $rid->serialize(),
                         false,
                         PasswordListType::URL,
+                        $comparison_method,
                         $url
                     );
                 } catch (ilCurlConnectionException) {
@@ -390,6 +394,7 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
                         $rid->serialize(),
                         false,
                         PasswordListType::FILE,
+                        $comparison_method,
                         null
                     );
                     break;
@@ -411,6 +416,7 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
                     $rid->serialize(),
                     false,
                     PasswordListType::MANUAL,
+                    $comparison_method,
                     null
                 );
                 break;

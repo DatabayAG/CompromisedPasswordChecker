@@ -161,6 +161,8 @@ class PasswordListOverviewTable implements DataRetrieval
                     ->status($this->plugin->txt("config.passwordList.overview.table.active")),
                 "type" => $ui_table->column()
                     ->text($this->plugin->txt("config.passwordList.overview.table.type")),
+                "comparison_type" => $ui_table->column()
+                    ->text($this->plugin->txt("config.passwordList.overview.table.comparison_type")),
                 "actions" => $ui_table->column()
                     ->status($this->plugin->txt("config.passwordList.overview.table.actions"))
                     ->withIsSortable(false),
@@ -229,6 +231,7 @@ class PasswordListOverviewTable implements DataRetrieval
                 "url" => $url,
                 "active" => $password_list->isActive(),
                 "type" => $this->plugin->txt("config.passwordList.upload.method.{$password_list->getType()->value}.title"),
+                "comparison_type" => $this->plugin->txt($password_list->getComparisonType()->toTitleTranslationKey()),
                 "actions" => $this->ui_renderer->render($this->ui_factory->dropdown()->standard($actions))
             ];
         }

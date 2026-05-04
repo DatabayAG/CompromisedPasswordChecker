@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace ILIAS\Plugin\CompromisedPasswordChecker\Model;
 
 use DateTime;
+use ILIAS\Plugin\CompromisedPasswordChecker\Enum\PasswordListComparisonType;
 use ILIAS\Plugin\CompromisedPasswordChecker\Enum\PasswordListType;
 
 class PasswordList
@@ -34,7 +35,8 @@ class PasswordList
         private readonly string $rid,
         private bool $active,
         private readonly PasswordListType $type,
-        private readonly ?string $url = null
+        private readonly PasswordListComparisonType $comparison_type,
+        private readonly ?string $url = null,
     ) {
     }
 
@@ -78,6 +80,11 @@ class PasswordList
     public function getType(): PasswordListType
     {
         return $this->type;
+    }
+
+    public function getComparisonType(): PasswordListComparisonType
+    {
+        return $this->comparison_type;
     }
 
     public function getUrl(): ?string
