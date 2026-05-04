@@ -298,7 +298,7 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
         $password_list = null;
         switch ($method) {
             case PasswordListType::URL:
-                $url = $form->getInput("url");
+                $url = trim($form->getInput("url"));
 
                 try {
                     $curl = new ilCurlConnection($url);
