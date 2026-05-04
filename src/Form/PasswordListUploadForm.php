@@ -22,6 +22,7 @@ use ilCompromisedPasswordCheckerPlugin;
 use ilFileInputGUI;
 use ilGlobalTemplateInterface;
 use ILIAS\DI\Container;
+use ILIAS\Plugin\CompromisedPasswordChecker\Enum\PasswordListComparisonType;
 use ILIAS\Plugin\CompromisedPasswordChecker\Enum\PasswordListType;
 use ILIAS\Plugin\CompromisedPasswordChecker\Enum\PluginConfigCommand;
 use ilPropertyFormGUI;
@@ -63,8 +64,29 @@ class PasswordListUploadForm extends ilPropertyFormGUI
         $method->setValue(PasswordListType::URL->value);
         $this->addItem($method);
 
+        $comparison_type = new ilRadioGroupInputGUI(
+            $this->plugin->txt("config.passwordList.upload.comparison.type.title"),
+            "comparison_type"
+        );
+
+        $comparison_type->setRequired(true);
+        $comparison_type->addOption($this->buildComparisonOption(PasswordListComparisonType::EQUALS));
+        $comparison_type->addOption($this->buildComparisonOption(PasswordListComparisonType::CONTAINS));
+        $comparison_type->setValue(PasswordListComparisonType::EQUALS->value);
+        $this->addItem($comparison_type);
+
 
         $this->addCommandButton(PluginConfigCommand::SAVE_PASSWORD_LIST_UPLOAD->value, $this->lng->txt("upload"));
+    }
+
+    private function buildComparisonOption(PasswordListComparisonType $comparison_type): ilRadioOption
+    {
+        $option = new ilRadioOption(
+            $this->plugin->txt($comparison_type->toTitleTranslationKey()),
+            $comparison_type->value
+        );
+        $option->setInfo($this->plugin->txt($comparison_type->toInfoTranslationKey()));
+        return $option;
     }
 
     private function buildUrlOption(): ilRadioOption

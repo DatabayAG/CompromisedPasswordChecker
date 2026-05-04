@@ -16,6 +16,7 @@ config.passwordList.overview.table.createdAt#:#Uploaded
 config.passwordList.overview.table.url#:#URL
 config.passwordList.overview.table.active#:#Active
 config.passwordList.overview.table.type#:#Type
+config.passwordList.overview.table.comparison_type#:#Comparison Type
 config.passwordList.overview.table.actions#:#Actions
 
 config.passwordList.overview.delete#:#Delete
@@ -44,5 +45,11 @@ config.passwordList.upload.method.file.info#:#File containing <strong>1</strong>
 config.passwordList.upload.method.manual.title#:#Manual
 config.passwordList.upload.method.manual.entries#:#Entries
 config.passwordList.upload.method.manual.info#:#Add entries manually. <strong>1</strong> password per line.
+
+config.passwordList.upload.comparison.type.title#:#Comparison Type
+config.passwordList.upload.comparison.type.equals.title#:#Equals
+config.passwordList.upload.comparison.type.equals.info#:#A password from the password list matches <strong>exactly</strong> to the password entered.
+config.passwordList.upload.comparison.type.contains.title#:#Contains
+config.passwordList.upload.comparison.type.contains.info#:#A password from the password list is <strong>included</strong> in the password entered.
 
 checker.failure.foundInPasswordList#:#The password you entered was found in a list of compromised passwords. Please choose a different one!

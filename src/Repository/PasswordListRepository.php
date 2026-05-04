@@ -21,6 +21,7 @@ use DateTime;
 use ilDBConstants;
 use ilDBInterface;
 use ILIAS\Data\Range;
+use ILIAS\Plugin\CompromisedPasswordChecker\Enum\PasswordListComparisonType;
 use ILIAS\Plugin\CompromisedPasswordChecker\Enum\PasswordListType;
 use ILIAS\Plugin\CompromisedPasswordChecker\Model\PasswordList;
 
@@ -47,7 +48,7 @@ class PasswordListRepository
         string $order_direction = "DESC",
     ): array {
 
-        if (!in_array($order_field, ["created_at", "id", "name", "active", "type"], true)) {
+        if (!in_array($order_field, ["created_at", "id", "name", "active", "type", "comparison_type"], true)) {
             $order_field = "created_at";
         }
 
@@ -103,7 +104,8 @@ class PasswordListRepository
             "rid" => [ilDBConstants::T_CLOB, $password_list->getRid()],
             "active" => [ilDBConstants::T_INTEGER, $password_list->isActive()],
             "url" => [ilDBConstants::T_TEXT, $password_list->getUrl()],
-            "type" => [ilDBConstants::T_TEXT, $password_list->getType()->value]
+            "type" => [ilDBConstants::T_TEXT, $password_list->getType()->value],
+            "comparison_type" => [ilDBConstants::T_TEXT, $password_list->getComparisonType()->value]
         ]) === 1;
     }
 
@@ -118,6 +120,7 @@ class PasswordListRepository
                     "active" => [ilDBConstants::T_INTEGER, $password_list->isActive()],
                     "url" => [ilDBConstants::T_TEXT, $password_list->getUrl()],
                     "type" => [ilDBConstants::T_TEXT, $password_list->getType()->value],
+                    "comparison_type" => [ilDBConstants::T_TEXT, $password_list->getComparisonType()->value],
                 ],
             ["id" => [ilDBConstants::T_INTEGER, $password_list->getId()]]
         ) === 1;
@@ -158,6 +161,7 @@ class PasswordListRepository
             $row["rid"],
             (bool) $row["active"],
             PasswordListType::tryFrom($row["type"]) ?? PasswordListType::UNKNOWN,
+            PasswordListComparisonType::tryFrom($row["comparison_type"]) ?? PasswordListComparisonType::EQUALS,
             $row["url"]
         ))->setId((int) $row["id"]);
     }
