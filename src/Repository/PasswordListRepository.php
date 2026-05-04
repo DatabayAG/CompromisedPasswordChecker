@@ -96,27 +96,15 @@ class PasswordListRepository
     public function create(PasswordList $password_list): bool
     {
         $password_list->setId($this->db->nextId(self::TABLE_NAME));
-        return $this->db->manipulateF(
-            "INSERT INTO " . self::TABLE_NAME . " (id, name, created_at, rid, active, url, type) VALUES (%s, %s, %s, %s, %s, %s, %s)",
-            [
-                    ilDBConstants::T_INTEGER,
-                    ilDBConstants::T_TEXT,
-                    ilDBConstants::T_CLOB,
-                    ilDBConstants::T_CLOB,
-                    ilDBConstants::T_INTEGER,
-                    ilDBConstants::T_TEXT,
-                    ilDBConstants::T_TEXT
-                ],
-            [
-                    $password_list->getId(),
-                    $password_list->getName(),
-                    $password_list->getCreatedAt()->getTimestamp(),
-                    $password_list->getRid(),
-                    $password_list->isActive(),
-                    $password_list->getUrl(),
-                    $password_list->getType()->value
-                ]
-        ) === 1;
+        return $this->db->insert(self::TABLE_NAME, [
+            "id" => [ilDBConstants::T_INTEGER, $password_list->getId()],
+            "name" => [ilDBConstants::T_TEXT, $password_list->getName()],
+            "created_at" => [ilDBConstants::T_CLOB, $password_list->getCreatedAt()->getTimestamp()],
+            "rid" => [ilDBConstants::T_CLOB, $password_list->getRid()],
+            "active" => [ilDBConstants::T_INTEGER, $password_list->isActive()],
+            "url" => [ilDBConstants::T_TEXT, $password_list->getUrl()],
+            "type" => [ilDBConstants::T_TEXT, $password_list->getType()->value]
+        ]) === 1;
     }
 
     public function update(PasswordList $password_list): bool
