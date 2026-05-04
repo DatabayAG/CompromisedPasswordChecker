@@ -8,6 +8,7 @@ while (!file_exists($ilias_main_directory . 'ilias.ini.php')) {
 chdir($ilias_main_directory);
 
 require_once './vendor/composer/vendor/autoload.php';
+require_once  './artifacts/bootstrap_default.php';
 
 try {
     if ($_GET["cmd"] !== "checkPasswordBeforeSubmit") {
@@ -16,12 +17,12 @@ try {
 
     ilSession::set("used_external_auth_mode", "cpc-password-check");
     ilContext::init(ilContext::CONTEXT_SOAP);
-    ilInitialisation::initILIAS();
+    entry_point('ILIAS Legacy Initialisation Adapter');
     ilContext::init(ilContext::CONTEXT_WEB);
 
     $plugin = ilCompromisedPasswordCheckerPlugin::getInstance();
     $plugin->checkPasswordBeforeSubmitRequest();
-} catch (Exception $ex) {
+} catch (Throwable $ex) {
     echo $ex->getMessage();
     exit;
 }
