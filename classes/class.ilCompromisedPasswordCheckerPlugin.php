@@ -21,6 +21,7 @@ declare(strict_types=1);
 require_once __DIR__ . "/../vendor/autoload.php";
 
 use ILIAS\DI\Container;
+use ILIAS\Plugin\CompromisedPasswordChecker\Enum\PasswordListComparisonType;
 use ILIAS\Plugin\CompromisedPasswordChecker\Enum\PluginAsset;
 use ILIAS\Plugin\CompromisedPasswordChecker\Model\PluginConfig;
 use ILIAS\Plugin\CompromisedPasswordChecker\Renderer\CompromisedPasswordCheckerRenderer;
@@ -87,6 +88,7 @@ class ilCompromisedPasswordCheckerPlugin extends ilUserInterfaceHookPlugin
 
 
         foreach ($password_lists as $password_list) {
+            $comparison_type = $password_list->getComparisonType();
             try {
                 $file_stream = $this->resource_storage->consume()->stream(
                     new ResourceIdentification($password_list->getRid())
@@ -109,7 +111,23 @@ class ilCompromisedPasswordCheckerPlugin extends ilUserInterfaceHookPlugin
             }
 
             while (($compromised_password = fgets($file_stream, 4096)) !== false) {
-                if (trim($password) === trim($compromised_password)) {
+                $password_found = false;
+                $password = trim($password);
+                $compromised_password = trim($compromised_password);
+                switch ($comparison_type) {
+                    case PasswordListComparisonType::EQUALS:
+                        if ($password === $compromised_password) {
+                            $password_found = true;
+                        }
+                        break;
+                    case PasswordListComparisonType::CONTAINS:
+                        if (str_contains($password, $compromised_password)) {
+                            $password_found = true;
+                        }
+                        break;
+                }
+
+                if ($password_found) {
                     $errors[] = $this->txt("checker.failure.foundInPasswordList");
                     fclose($file_stream);
                     break 2;
