@@ -29,15 +29,20 @@ use ILIAS\Data\Order;
 use ILIAS\Data\Range;
 use ILIAS\Plugin\CompromisedPasswordChecker\Enum\PasswordListType;
 use ILIAS\Plugin\CompromisedPasswordChecker\Enum\PluginConfigCommand;
+use ILIAS\Plugin\CompromisedPasswordChecker\Enum\TableActionType;
 use ILIAS\Plugin\CompromisedPasswordChecker\Model\PasswordList;
 use ILIAS\Plugin\CompromisedPasswordChecker\Repository\PasswordListRepository;
 use ILIAS\ResourceStorage\Identification\ResourceIdentification;
 use ILIAS\ResourceStorage\Services as ResourceStorage;
+use ILIAS\UI\Component\Table\Action\Multi as MultiTableAction;
+use ILIAS\UI\Component\Table\Action\Single as SingleTableAction;
+use ILIAS\UI\Component\Table\Action\Standard as StandardTableAction;
 use ILIAS\UI\Component\Table\Data;
 use ILIAS\UI\Component\Table\DataRetrieval;
 use ILIAS\UI\Component\Table\DataRowBuilder;
 use ILIAS\UI\Factory as UIFactory;
 use ILIAS\UI\Renderer as UIRenderer;
+use ILIAS\UI\URLBuilder;
 use ilLogger;
 use ilObjUser;
 use ilUIService;
@@ -103,9 +108,10 @@ class PasswordListOverviewTable implements DataRetrieval
         ));
 
         foreach ($table_rows as $row) {
+            $active = (bool) $row["active"];
             $active_icon = $this->ui_factory->symbol()->icon()->custom(
                 ilUtil::getImagePath("standard/icon_" . ($row["active"] ? "checked" : "unchecked") . ".svg"),
-                (string) $row["active"]
+                (string) $active
             );
             $row["active"] = $this->ui_renderer->render($active_icon);
 
@@ -121,7 +127,15 @@ class PasswordListOverviewTable implements DataRetrieval
                 ->setTimestamp((int) $row["created_at"])
                 ->setTimezone($this->user_timezone);
 
-            yield $row_builder->buildDataRow((string) $row["id"], $row);
+            $data_row = $row_builder->buildDataRow((string) $row["id"], $row);
+
+            $disabled_actions = [];
+            $disabled_actions[] = $active ? "activate" : "deactivate";
+            foreach ($disabled_actions as $disabled_action) {
+                $data_row = $data_row->withDisabledAction($disabled_action);
+            }
+
+            yield $data_row;
         }
     }
 
@@ -163,14 +177,28 @@ class PasswordListOverviewTable implements DataRetrieval
                     ->text($this->plugin->txt("config.passwordList.overview.table.type")),
                 "comparison_type" => $ui_table->column()
                     ->text($this->plugin->txt("config.passwordList.overview.table.comparison_type")),
-                "actions" => $ui_table->column()
-                    ->status($this->plugin->txt("config.passwordList.overview.table.actions"))
-                    ->withIsSortable(false),
             ],
             $this
         )
             ->withOrder(new Order("created_at", Order::DESC))
             ->withId(self::ID)
+            ->withActions([
+                "delete" => $this->buildTableAction(
+                    $this->plugin->txt("config.passwordList.overview.delete"),
+                    "delete",
+                    PluginConfigCommand::SHOW_CONFIRM_DELETE_PASSWORD_LIST
+                ),
+                "activate" => $this->buildTableAction(
+                    $this->plugin->txt("config.passwordList.overview.activate"),
+                    "activate",
+                    PluginConfigCommand::ACTIVATE_PASSWORD_LIST
+                ),
+                "deactivate" => $this->buildTableAction(
+                    $this->plugin->txt("config.passwordList.overview.deactivate"),
+                    "deactivate",
+                    PluginConfigCommand::DEACTIVATE_PASSWORD_LIST
+                ),
+            ])
             ->withRequest($this->request);
     }
 
@@ -183,41 +211,6 @@ class PasswordListOverviewTable implements DataRetrieval
         $table_rows = [];
 
         foreach ($password_lists as $password_list) {
-            $this->ctrl->setParameterByClass(
-                ilCompromisedPasswordCheckerConfigGUI::class,
-                "pass_list_id",
-                $password_list->getId()
-            );
-            $actions = [
-                "delete" => $this->ui_factory->link()->standard(
-                    $this->plugin->txt("config.passwordList.overview.delete"),
-                    $this->ctrl->getLinkTargetByClass(
-                        ilCompromisedPasswordCheckerConfigGUI::class,
-                        PluginConfigCommand::SHOW_CONFIRM_DELETE_PASSWORD_LIST->value
-                    )
-                ),
-                "activate" => $this->ui_factory->link()->standard(
-                    $this->plugin->txt("config.passwordList.overview.activate"),
-                    $this->ctrl->getLinkTargetByClass(
-                        ilCompromisedPasswordCheckerConfigGUI::class,
-                        PluginConfigCommand::ACTIVATE_PASSWORD_LIST->value
-                    )
-                ),
-                "deactivate" => $this->ui_factory->link()->standard(
-                    $this->plugin->txt("config.passwordList.overview.deactivate"),
-                    $this->ctrl->getLinkTargetByClass(
-                        ilCompromisedPasswordCheckerConfigGUI::class,
-                        PluginConfigCommand::DEACTIVATE_PASSWORD_LIST->value
-                    )
-                )
-            ];
-
-            if ($password_list->isActive()) {
-                unset($actions["activate"]);
-            } else {
-                unset($actions["deactivate"]);
-            }
-
             $url = $password_list->getUrl();
 
             if (in_array($password_list->getType(), [PasswordListType::MANUAL, PasswordListType::FILE], true)) {
@@ -232,11 +225,45 @@ class PasswordListOverviewTable implements DataRetrieval
                 "active" => $password_list->isActive(),
                 "type" => $this->plugin->txt("config.passwordList.upload.method.{$password_list->getType()->value}.title"),
                 "comparison_type" => $this->plugin->txt($password_list->getComparisonType()->toTitleTranslationKey()),
-                "actions" => $this->ui_renderer->render($this->ui_factory->dropdown()->standard($actions))
             ];
         }
 
         return $table_rows;
+    }
+
+    private function buildTableAction(string $title, string $parameter, PluginConfigCommand $cmd, TableActionType $type = TableActionType::STANDARD): StandardTableAction|SingleTableAction|MultiTableAction
+    {
+        $url_builder = new URLBuilder($this->data_factory->uri(ILIAS_HTTP_PATH . "/" . $this->ctrl->getLinkTargetByClass(
+            ilCompromisedPasswordCheckerConfigGUI::class,
+            $cmd->value
+        )));
+
+        [$url_builder, $action_token, $row_token] = $url_builder->acquireParameters(
+            [ilCompromisedPasswordCheckerPlugin::ID],
+            "table_action",
+            "pass_list_id"
+        );
+
+        switch ($type) {
+            default:
+                return $this->ui_factory->table()->action()->standard(
+                    $title,
+                    $url_builder->withParameter($action_token, $parameter),
+                    $row_token
+                );
+            case TableActionType::SINGLE:
+                return $this->ui_factory->table()->action()->single(
+                    $title,
+                    $url_builder->withParameter($action_token, $parameter),
+                    $row_token
+                );
+            case TableActionType::MULTI:
+                return $this->ui_factory->table()->action()->multi(
+                    $title,
+                    $url_builder->withParameter($action_token, $parameter),
+                    $row_token
+                );
+        }
     }
 
     public function render(): string

@@ -17,7 +17,6 @@ config.passwordList.overview.table.url#:#URL
 config.passwordList.overview.table.active#:#Active
 config.passwordList.overview.table.type#:#Type
 config.passwordList.overview.table.comparison_type#:#Comparison Type
-config.passwordList.overview.table.actions#:#Actions
 
 config.passwordList.overview.delete#:#Delete
 config.passwordList.overview.delete.confirm#:#Are you sure you want to delete the following password lists?
@@ -51,5 +50,7 @@ config.passwordList.upload.comparison.type.equals.title#:#Equals
 config.passwordList.upload.comparison.type.equals.info#:#A password from the password list matches <strong>exactly</strong> to the password entered.
 config.passwordList.upload.comparison.type.contains.title#:#Contains
 config.passwordList.upload.comparison.type.contains.info#:#A password from the password list is <strong>included</strong> in the password entered.
+
+passwordLists.notFound#:#No password lists with the specified IDs could be found.
 
 checker.failure.foundInPasswordList#:#The password you entered was found in a list of compromised passwords. Please choose a different one!
