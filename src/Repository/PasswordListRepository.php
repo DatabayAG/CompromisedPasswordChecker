@@ -94,6 +94,26 @@ class PasswordListRepository
         return $this->map($row);
     }
 
+
+    /**
+     * @param list<int> $ids
+     * @return list<PasswordList>
+     */
+    public function readByIds(array $ids): array
+    {
+        $result = $this->db->query(
+            "SELECT * FROM " . self::TABLE_NAME
+            . " WHERE " . $this->db->in("id", $ids, false, ilDBConstants::T_INTEGER),
+        );
+
+        $data = [];
+        while ($row = $this->db->fetchAssoc($result)) {
+            $data[] = $this->map($row);
+        }
+
+        return $data;
+    }
+
     public function create(PasswordList $password_list): bool
     {
         $password_list->setId($this->db->nextId(self::TABLE_NAME));

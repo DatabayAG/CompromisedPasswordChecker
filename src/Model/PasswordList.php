@@ -45,7 +45,7 @@ class PasswordList
         return $this->id;
     }
 
-    public function setId(int $id): PasswordList
+    public function setId(int $id): self
     {
         $this->id = $id;
         return $this;
@@ -71,7 +71,7 @@ class PasswordList
         return $this->active;
     }
 
-    public function setActive(bool $active): PasswordList
+    public function setActive(bool $active): self
     {
         $this->active = $active;
         return $this;
