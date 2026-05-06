@@ -24,6 +24,7 @@ use ILIAS\Plugin\CompromisedPasswordChecker\Enum\PasswordListComparisonType;
 use ILIAS\Plugin\CompromisedPasswordChecker\Enum\PasswordListType;
 use ILIAS\Plugin\CompromisedPasswordChecker\Enum\PluginConfigCommand;
 use ILIAS\Plugin\CompromisedPasswordChecker\Enum\PluginConfigTab;
+use ILIAS\Plugin\CompromisedPasswordChecker\Form\PasswordListFileUploadForm;
 use ILIAS\Plugin\CompromisedPasswordChecker\Form\PasswordListUploadForm;
 use ILIAS\Plugin\CompromisedPasswordChecker\Form\PluginConfigForm;
 use ILIAS\Plugin\CompromisedPasswordChecker\Model\PasswordList;
@@ -275,6 +276,100 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
             )
         ), true);
 
+        $this->ctrl->redirectByClass(self::class, PluginConfigCommand::SHOW_PASSWORD_LIST_OVERVIEW->value);
+    }
+
+    public function showUpdateFilePasswordList(?PasswordListFileUploadForm $form = null): void
+    {
+        $this->injectTabs(PluginConfigTab::PASSWORD_LIST, PluginConfigTab::SUB_PASSWORD_LIST_OVERVIEW);
+
+        $password_lists = $this->getPasswordListsFromRequest([PasswordListType::FILE]);
+
+        if ($password_lists === []) {
+            $this->ui_util->sendFailure($this->plugin->txt("passwordLists.notFound"), true);
+            $this->ctrl->redirectByClass(self::class, PluginConfigCommand::SHOW_PASSWORD_LIST_OVERVIEW->value);
+        }
+
+        $password_list = current($password_lists);
+
+        if (!$form) {
+            $this->ctrl->setParameterByClass(
+                self::class,
+                ilCompromisedPasswordCheckerPlugin::ID . "_pass_list_id",
+                $password_list->getId()
+            );
+            $form = new PasswordListFileUploadForm();
+        }
+
+        $this->main_tpl->setContent($form->getHTML());
+    }
+
+    public function saveUpdateFilePasswordList(): void
+    {
+        $password_lists = $this->getPasswordListsFromRequest([PasswordListType::FILE]);
+
+        if ($password_lists === []) {
+            $this->ui_util->sendFailure($this->plugin->txt("passwordLists.notFound"), true);
+            $this->ctrl->redirectByClass(self::class, PluginConfigCommand::SHOW_PASSWORD_LIST_OVERVIEW->value);
+        }
+
+        $password_list = current($password_lists);
+
+        $form = new PasswordListFileUploadForm();
+        if (!$form->checkInput()) {
+            $this->ui_util->sendFailure($this->plugin->txt("general.update.failed"));
+            $form->setValuesByPost();
+            $this->showUpdateFilePasswordList($form);
+            return;
+        }
+
+        $form->setValuesByPost();
+
+        $file_info = $this->retrieveFilePasswordListContent($form->getInput("file"));
+        $file_name = $file_info["file_name"];
+        $content = $file_info["content"];
+
+        $current_content = $this->resource_storage
+            ->consume()
+            ->stream(new ResourceIdentification($password_list->getRid()))
+            ->getStream()
+            ->getContents();
+
+        if ($content === $current_content) {
+            $this->ui_util->sendSuccess(
+                sprintf(
+                    $this->plugin->txt("config.passwordList.overview.action.update.passwordList.file.success.noChanges"),
+                    $password_list->getId()
+                ),
+                true
+            );
+            $this->ctrl->redirectByClass(self::class, PluginConfigCommand::SHOW_PASSWORD_LIST_OVERVIEW->value);
+        }
+
+        if ($password_list->getName() !== $file_name) {
+            $password_list->setName($file_name);
+
+            if (!$this->password_list_repo->update($password_list)) {
+                $this->ui_util->sendFailure(
+                    $this->plugin->txt("config.passwordList.overview.action.update.passwordList.file.error.update.name"),
+                    true
+                );
+                $form->setValuesByPost();
+                $this->showUpdateFilePasswordList($form);
+                return;
+            }
+        }
+
+        $this->resource_storage->manage()->replaceWithStream(
+            new ResourceIdentification($password_list->getRid()),
+            Streams::ofString($content),
+            new PasswordListStakeholder()
+        );
+
+        $this->ui_util->sendSuccess(sprintf(
+            $this->plugin->txt("config.passwordList.overview.action.update.passwordList.file.success"),
+            $password_list->getId()
+        ), true);
         $this->ctrl->redirectByClass(self::class, PluginConfigCommand::SHOW_PASSWORD_LIST_OVERVIEW->value);
     }
 

@@ -35,4 +35,6 @@ enum PluginConfigCommand: string
     case ACTIVATE_PASSWORD_LIST = "activatePasswordList";
     case DEACTIVATE_PASSWORD_LIST = "deactivatePasswordList";
     case UPDATE_URL_PASSWORD_LIST = "updateUrlPasswordList";
+    case SHOW_UPDATE_FILE_PASSWORD_LIST = "showUpdateFilePasswordList";
+    case SAVE_UPDATE_FILE_PASSWORD_LIST = "saveUpdateFilePasswordList";
 }

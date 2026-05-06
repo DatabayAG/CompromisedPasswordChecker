@@ -29,6 +29,11 @@ config.passwordList.overview.action.update.passwordList.url#:#Update
 config.passwordList.overview.action.update.passwordList.url.success#:#The following password lists were updated with new content: <br><ul>%s</ul>
 config.passwordList.overview.action.update.passwordList.url.success.noChanges#:#No password lists had to be updated with new content.
 
+config.passwordList.overview.action.update.passwordList.file#:#Update
+config.passwordList.overview.action.update.passwordList.file.success#:#The password list with the ID <strong>%s</strong> has been updated with new content
+config.passwordList.overview.action.update.passwordList.file.success.noChanges#:#Password list with the ID <strong>%s</strong> did not need to be updated with new content.
+config.passwordList.overview.action.update.passwordList.file.error.update.name#:#An error occurred when updating the file name. The password list was not updated!
+
 config.passwordList.upload.title#:#Upload a new Password list
 
 config.passwordList.upload.failure#:#Upload failed.
