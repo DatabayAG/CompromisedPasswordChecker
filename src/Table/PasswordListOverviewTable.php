@@ -115,10 +115,10 @@ class PasswordListOverviewTable implements DataRetrieval
             );
             $row["active"] = $this->ui_renderer->render($active_icon);
 
-            $row["url"] = $row["url"]
+            $row["file"] = $row["file"]
                 ? $this->ui_renderer->render(
                     $this->ui_factory->link()
-                        ->standard($this->lng->txt("open"), $row["url"])
+                        ->standard($this->lng->txt("open"), $row["file"])
                         ->withOpenInNewViewport(true)
                 )
                 : "";
@@ -168,8 +168,8 @@ class PasswordListOverviewTable implements DataRetrieval
                         $this->plugin->txt("config.passwordList.overview.table.createdAt"),
                         $date_format
                     ),
-                "url" => $ui_table->column()
-                    ->text($this->plugin->txt("config.passwordList.overview.table.url"))
+                "file" => $ui_table->column()
+                    ->text($this->plugin->txt("config.passwordList.overview.table.file"))
                     ->withIsSortable(false),
                 "active" => $ui_table->column()
                     ->status($this->plugin->txt("config.passwordList.overview.table.active")),
@@ -204,24 +204,18 @@ class PasswordListOverviewTable implements DataRetrieval
 
     /**
      * @param PasswordList[] $password_lists
-     * @return list<array{id: int, name: string, created_at: int, url: string, active: bool}>
+     * @return list<array{id: int, name: string, created_at: int, file: string, active: bool}>
      */
     private function buildTableRows(array $password_lists): array
     {
         $table_rows = [];
 
         foreach ($password_lists as $password_list) {
-            $url = $password_list->getUrl();
-
-            if (in_array($password_list->getType(), [PasswordListType::MANUAL, PasswordListType::FILE], true)) {
-                $url = $this->resource_storage->consume()->src(new ResourceIdentification($password_list->getRid()))->getSrc();
-            }
-
             $table_rows[] = [
                 "id" => $password_list->getId(),
                 "name" => $password_list->getName(),
                 "created_at" => $password_list->getCreatedAt()->getTimestamp(),
-                "url" => $url,
+                "file" => $this->resource_storage->consume()->src(new ResourceIdentification($password_list->getRid()))->getSrc(),
                 "active" => $password_list->isActive(),
                 "type" => $this->plugin->txt("config.passwordList.upload.method.{$password_list->getType()->value}.title"),
                 "comparison_type" => $this->plugin->txt($password_list->getComparisonType()->toTitleTranslationKey()),

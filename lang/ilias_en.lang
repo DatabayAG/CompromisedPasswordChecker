@@ -13,7 +13,7 @@ config.tab.passwordList.upload#:#Upload
 config.passwordList.overview.table.id#:#ID
 config.passwordList.overview.table.name#:#Name
 config.passwordList.overview.table.createdAt#:#Uploaded
-config.passwordList.overview.table.url#:#URL
+config.passwordList.overview.table.file#:#File
 config.passwordList.overview.table.active#:#Active
 config.passwordList.overview.table.type#:#Type
 config.passwordList.overview.table.comparison_type#:#Comparison Type
