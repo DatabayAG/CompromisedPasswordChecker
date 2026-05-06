@@ -91,4 +91,9 @@ class PasswordList
     {
         return $this->url;
     }
+
+    public function __toString(): string
+    {
+        return "{$this->getId()} | {$this->getName()} | {$this->getType()->value} | {$this->getComparisonType()->value}";
+    }
 }
