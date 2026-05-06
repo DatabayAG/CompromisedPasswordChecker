@@ -108,32 +108,35 @@ class PasswordListOverviewTable implements DataRetrieval
         ));
 
         foreach ($table_rows as $row) {
+            $mapped_row = $row;
+
             $active = (bool) $row["active"];
             $active_icon = $this->ui_factory->symbol()->icon()->custom(
                 ilUtil::getImagePath("standard/icon_" . ($row["active"] ? "checked" : "unchecked") . ".svg"),
                 (string) $active
             );
-            $row["active"] = $this->ui_renderer->render($active_icon);
+            $mapped_row["active"] = $this->ui_renderer->render($active_icon);
 
-            $row["file"] = $row["file"]
+            $mapped_row["file"] = $row["file"]
                 ? $this->ui_renderer->render(
                     $this->ui_factory->link()
                         ->standard($this->lng->txt("open"), $row["file"])
                         ->withOpenInNewViewport(true)
                 )
                 : "";
-            $row["type"] = $this->plugin->txt($row["type"]->toTitleTranslationKey());
-            $row["comparison_type"] = $this->plugin->txt($row["comparison_type"]->toTitleTranslationKey());
+            $mapped_row["type"] = $this->plugin->txt($row["type"]->toTitleTranslationKey());
+            $mapped_row["comparison_type"] = $this->plugin->txt($row["comparison_type"]->toTitleTranslationKey());
 
 
-            $row["created_at"] = (new DateTimeImmutable())
+            $mapped_row["created_at"] = (new DateTimeImmutable())
                 ->setTimestamp((int) $row["created_at"])
                 ->setTimezone($this->user_timezone);
 
-            $data_row = $row_builder->buildDataRow((string) $row["id"], $row);
+            $data_row = $row_builder->buildDataRow((string) $row["id"], $mapped_row);
 
             $disabled_actions = [];
             $disabled_actions[] = $active ? "activate" : "deactivate";
+
             foreach ($disabled_actions as $disabled_action) {
                 $data_row = $data_row->withDisabledAction($disabled_action);
             }
