@@ -18,16 +18,16 @@ config.passwordList.overview.table.active#:#Active
 config.passwordList.overview.table.type#:#Type
 config.passwordList.overview.table.comparison_type#:#Comparison Type
 
-config.passwordList.overview.delete#:#Delete
-config.passwordList.overview.delete.confirm#:#Are you sure you want to delete the following password lists?
-config.passwordList.overview.delete.success#:#The following password lists were deleted: <br><ul>%s</ul>
-config.passwordList.overview.delete.failure#:#The following password lists could not be deleted: <br><ul>%s</ul>
-config.passwordList.overview.activate#:#Activate
-config.passwordList.overview.deactivate#:#Deactivate
+config.passwordList.overview.action.delete#:#Delete
+config.passwordList.overview.action.delete.confirm#:#Are you sure you want to delete the following password lists?
+config.passwordList.overview.action.delete.success#:#The following password lists were deleted: <br><ul>%s</ul>
+config.passwordList.overview.action.delete.failure#:#The following password lists could not be deleted: <br><ul>%s</ul>
+config.passwordList.overview.action.activate#:#Activate
+config.passwordList.overview.action.deactivate#:#Deactivate
 
-config.passwordList.overview.updateUrlPasswordList#:#Update
-config.passwordList.overview.updateUrlPasswordList.success#:#The following password lists were updated with new content: <br><ul>%s</ul>
-config.passwordList.overview.updateUrlPasswordList.success.noChanges#:#No password lists had to be updated with new content.
+config.passwordList.overview.action.update.passwordList.url#:#Update
+config.passwordList.overview.action.update.passwordList.url.success#:#The following password lists were updated with new content: <br><ul>%s</ul>
+config.passwordList.overview.action.update.passwordList.url.success.noChanges#:#No password lists had to be updated with new content.
 
 config.passwordList.upload.title#:#Upload a new Password list
 

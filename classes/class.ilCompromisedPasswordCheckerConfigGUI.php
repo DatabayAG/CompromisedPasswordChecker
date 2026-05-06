@@ -138,7 +138,7 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
             );
         }
 
-        $confirmation->setHeaderText($this->plugin->txt("config.passwordList.overview.delete.confirm"));
+        $confirmation->setHeaderText($this->plugin->txt("config.passwordList.overview.action.delete.confirm"));
         $confirmation->setConfirm(
             $this->lng->txt("confirm"),
             PluginConfigCommand::DELETE_PASSWORD_LIST->value
@@ -173,14 +173,14 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
 
         if ($ids_not_deleted !== []) {
             $this->ui_util->sendFailure(sprintf(
-                $this->plugin->txt("config.passwordList.overview.delete.failure"),
+                $this->plugin->txt("config.passwordList.overview.action.delete.failure"),
                 implode("<br>", array_map(static fn(int $id): string => "<li>$id</li>", $ids_not_deleted))
             ), true);
         }
 
         if ($ids_deleted !== []) {
             $this->ui_util->sendSuccess(sprintf(
-                $this->plugin->txt("config.passwordList.overview.delete.success"),
+                $this->plugin->txt("config.passwordList.overview.action.delete.success"),
                 implode("<br>", array_map(static fn(int $id): string => "<li>$id</li>", $ids_deleted))
             ), true);
         }
@@ -264,14 +264,14 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
 
         if ($password_list_with_changes === []) {
             $this->ui_util->sendSuccess(
-                $this->plugin->txt("config.passwordList.overview.updateUrlPasswordList.success.noChanges"),
+                $this->plugin->txt("config.passwordList.overview.action.update.passwordList.url.success.noChanges"),
                 true
             );
             $this->ctrl->redirectByClass(self::class, PluginConfigCommand::SHOW_PASSWORD_LIST_OVERVIEW->value);
         }
 
         $this->ui_util->sendSuccess(sprintf(
-            $this->plugin->txt("config.passwordList.overview.updateUrlPasswordList.success"),
+            $this->plugin->txt("config.passwordList.overview.action.update.passwordList.url.success"),
             implode(
                 "",
                 array_map(static function (PasswordList $password_list): string {
