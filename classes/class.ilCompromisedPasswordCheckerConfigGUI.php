@@ -329,10 +329,7 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
         }
 
         if ($password_list_ids === []) {
-            $this->ui_util->sendFailure(sprintf(
-                $this->plugin->txt("passwordLists.notFound"),
-                ilCompromisedPasswordCheckerPlugin::ID . "_pass_list_id"
-            ), true);
+            $this->ui_util->sendFailure($this->plugin->txt("passwordLists.notFound"), true);
             $this->ctrl->redirectByClass(self::class, PluginConfigCommand::SHOW_PASSWORD_LIST_OVERVIEW->value);
         }
 
