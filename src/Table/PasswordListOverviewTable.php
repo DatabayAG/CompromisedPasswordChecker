@@ -215,7 +215,7 @@ class PasswordListOverviewTable implements DataRetrieval
                 "created_at" => $password_list->getCreatedAt()->getTimestamp(),
                 "file" => $this->resource_storage->consume()->src(new ResourceIdentification($password_list->getRid()))->getSrc(),
                 "active" => $password_list->isActive(),
-                "type" => $this->plugin->txt("config.passwordList.upload.method.{$password_list->getType()->value}.title"),
+                "type" => $this->plugin->txt($password_list->getType()->toTitleTranslationKey()),
                 "comparison_type" => $this->plugin->txt($password_list->getComparisonType()->toTitleTranslationKey()),
             ];
         }
