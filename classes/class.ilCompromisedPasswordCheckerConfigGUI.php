@@ -547,6 +547,17 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
 
         if ($upload_result && $upload_result->isOK()) {
             $content = file_get_contents($upload_result->getPath());
+
+            $content = mb_convert_encoding($content, "UTF-8", mb_detect_encoding($content));
+
+            if ($content === false) {
+                throw new Exception($this->plugin->txt("config.passwordList.upload.failure.invalidContentType"));
+            }
+
+            if ($content === "") {
+                throw new Exception($this->plugin->txt("config.passwordList.upload.failure.empty"));
+            }
+
             return [
                 "file_name" => $upload_result->getName(),
                 "content" => str_replace("\r\n", "\n", $content)
