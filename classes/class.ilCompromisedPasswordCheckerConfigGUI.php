@@ -290,7 +290,11 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
         $all_objects = $this->http->wrapper()->query()->retrieve(
             ilCompromisedPasswordCheckerPlugin::ID . "_pass_list_id",
             $this->refinery->byTrying([
-                $this->refinery->custom()->transformation(function (?array $value): bool {
+                $this->refinery->custom()->transformation(function (array|string|null $value): bool {
+                    if (is_string($value)) {
+                        $value = [$value];
+                    }
+
                     if (!$value) {
                         return false;
                     }
