@@ -412,42 +412,28 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
 
                 break;
             case PasswordListType::FILE:
-                $upload_result = null;
-                $file_data = $form->getInput("file");
-                if ($this->upload->hasUploads() && $file_data["error"] === 0) {
-                    try {
-                        if (!$this->upload->hasBeenProcessed()) {
-                            $this->upload->process();
-                        }
-                        $upload_result = $this->upload->getResults()[$file_data["tmp_name"]] ?? null;
-                    } catch (IllegalStateException) {
-                        $this->ui_util->sendFailure($this->plugin->txt("config.passwordList.upload.failure"), true);
-                        $this->showPasswordListUpload($form);
-                        return;
-                    }
+                try {
+                    $file_info = $this->retrieveFilePasswordListContent($form->getInput("file"));
+                } catch (Exception $ex) {
+                    $this->ui_util->sendFailure($ex->getMessage(), true);
+                    $this->showPasswordListUpload($form);
+                    return;
                 }
 
-                if ($upload_result && $upload_result->isOK()) {
-                    $content = file_get_contents($upload_result->getPath());
-                    $content = str_replace("\r\n", "\n", $content);
+                $rid = $this->resource_storage->manage()->stream(
+                    Streams::ofString($file_info["content"]),
+                    new PasswordListStakeholder()
+                );
 
-                    $rid = $this->resource_storage->manage()->stream(
-                        Streams::ofString($content),
-                        new PasswordListStakeholder()
-                    );
-
-                    $password_list = new PasswordList(
-                        $upload_result->getName(),
-                        new DateTime(),
-                        $rid->serialize(),
-                        false,
-                        PasswordListType::FILE,
-                        $comparison_method,
-                        null
-                    );
-                    break;
-                }
-
+                $password_list = new PasswordList(
+                    $file_info["file_name"],
+                    new DateTime(),
+                    $rid->serialize(),
+                    false,
+                    PasswordListType::FILE,
+                    $comparison_method,
+                    null
+                );
                 break;
             case PasswordListType::MANUAL:
                 $content = $form->getInput("entries");
@@ -531,6 +517,43 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
         } catch (ilCurlConnectionException) {
             throw new Exception($this->plugin->txt("config.passwordList.upload.failure"));
         }
+    }
+
+    /**
+     * @throws Exception
+     * @return array{file_name: string, content: string}
+     * @param array{
+     *     name: string,
+     *     full_path: string,
+     *     type: string,
+     *     tmp_name: string,
+     *     error: int,
+     *     size: int
+     * } $file_data
+     */
+    public function retrieveFilePasswordListContent(array $file_data): array
+    {
+        $upload_result = null;
+        if ($this->upload->hasUploads() && $file_data["error"] === 0) {
+            try {
+                if (!$this->upload->hasBeenProcessed()) {
+                    $this->upload->process();
+                }
+                $upload_result = $this->upload->getResults()[$file_data["tmp_name"]] ?? null;
+            } catch (IllegalStateException) {
+                throw new Exception($this->plugin->txt("config.passwordList.upload.failure"));
+            }
+        }
+
+        if ($upload_result && $upload_result->isOK()) {
+            $content = file_get_contents($upload_result->getPath());
+            return [
+                "file_name" => $upload_result->getName(),
+                "content" => str_replace("\r\n", "\n", $content)
+            ];
+        }
+
+        throw new Exception($this->plugin->txt("config.passwordList.upload.failure"));
     }
 
     public function injectTabs(?PluginConfigTab $tab_id = null, ?PluginConfigTab $sub_tab_id = null): void
