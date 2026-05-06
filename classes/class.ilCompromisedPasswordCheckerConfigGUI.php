@@ -230,7 +230,7 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
 
         foreach ($password_lists as $password_list) {
             try {
-                $content = $this->plugin->downloadUrlPasswordListContent($password_list->getUrl());
+                $content = $this->downloadUrlPasswordListContent($password_list->getUrl());
             } catch (Exception $ex) {
                 $this->dic->logger()->root()->error(
                     "Downloading url password list content failed with error: {$ex->getMessage()}"
@@ -384,7 +384,7 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
                 $url = trim($form->getInput("url"));
 
                 try {
-                    $content = $this->plugin->downloadUrlPasswordListContent($url);
+                    $content = $this->downloadUrlPasswordListContent($url);
 
                     $rid = $this->resource_storage->manage()->stream(
                         Streams::ofString($content),
@@ -487,6 +487,46 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
             $password_list->getId()
         ), true);
         $this->ctrl->redirectByClass(self::class, PluginConfigCommand::SHOW_PASSWORD_LIST_OVERVIEW->value);
+    }
+
+    /**
+     * @throws Exception
+     */
+    public function downloadUrlPasswordListContent(string $url): string
+    {
+        $url = trim($url);
+
+        try {
+            $curl = new ilCurlConnection($url);
+            $curl->init();
+            $curl->setOpt(CURLOPT_RETURNTRANSFER, true);
+            $content = $curl->exec();
+            $response_data = $curl->getInfo();
+
+            $status_code = $response_data["http_code"];
+
+            if ($status_code !== 200) {
+                $error_message = $this->plugin->txt("config.passwordList.upload.failure.code.$status_code");
+                if (str_starts_with($error_message, "-ui_uihk_")) {
+                    $error_message = $this->plugin->txt("config.passwordList.upload.failure");
+                }
+                throw new Exception($error_message);
+            }
+
+            $content = mb_convert_encoding($content, "UTF-8", mb_detect_encoding($content));
+
+            if ($content === false) {
+                throw new Exception($this->plugin->txt("config.passwordList.upload.failure.invalidContentType"));
+            }
+
+            if ($content === "") {
+                throw new Exception($this->plugin->txt("config.passwordList.upload.failure.empty"));
+            }
+
+            return str_replace("\r\n", "\n", $content);
+        } catch (ilCurlConnectionException) {
+            throw new Exception($this->plugin->txt("config.passwordList.upload.failure"));
+        }
     }
 
     public function injectTabs(?PluginConfigTab $tab_id = null, ?PluginConfigTab $sub_tab_id = null): void
