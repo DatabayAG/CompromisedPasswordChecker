@@ -321,43 +321,7 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
                 $url = trim($form->getInput("url"));
 
                 try {
-                    $curl = new ilCurlConnection($url);
-                    $curl->init();
-                    $curl->setOpt(CURLOPT_RETURNTRANSFER, true);
-                    $content = $curl->exec();
-                    $response_data = $curl->getInfo();
-
-                    $status_code = $response_data["http_code"];
-
-                    if ($status_code !== 200) {
-                        $error_message = $this->plugin->txt("config.passwordList.upload.failure.code.$status_code");
-                        if (str_starts_with($error_message, "-ui_uihk_")) {
-                            $error_message = $this->plugin->txt("config.passwordList.upload.failure");
-                        }
-                        $this->ui_util->sendFailure($error_message, true);
-                        $this->showPasswordListUpload($form);
-                        return;
-                    }
-
-                    $content = mb_convert_encoding($content, "UTF-8", mb_detect_encoding($content));
-
-                    if ($content === false) {
-                        $this->ui_util->sendFailure(
-                            $this->plugin->txt("config.passwordList.upload.failure.invalidContentType"),
-                            true
-                        );
-                        $this->showPasswordListUpload($form);
-                        return;
-                    }
-
-                    if ($content === "") {
-                        $this->ui_util->sendFailure($this->plugin->txt("config.passwordList.upload.failure.empty"), true);
-                        $this->showPasswordListUpload($form);
-                        return;
-                    }
-
-                    $content = str_replace("\r\n", "\n", $content);
-
+                    $content = $this->plugin->downloadUrlPasswordListContent($url);
 
                     $rid = $this->resource_storage->manage()->stream(
                         Streams::ofString($content),
@@ -373,8 +337,8 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
                         $comparison_method,
                         $url
                     );
-                } catch (ilCurlConnectionException) {
-                    $this->ui_util->sendFailure($this->plugin->txt("config.passwordList.upload.failure"), true);
+                } catch (Exception $ex) {
+                    $this->ui_util->sendFailure($ex->getMessage(), true);
                     $this->showPasswordListUpload($form);
                     return;
                 }
