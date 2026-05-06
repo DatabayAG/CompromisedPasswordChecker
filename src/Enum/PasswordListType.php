@@ -26,4 +26,9 @@ enum PasswordListType: string
     case MANUAL = "manual";
     case FILE = "file";
     case UNKNOWN = "unknown";
+
+    public function toTitleTranslationKey(): string
+    {
+        return "config.passwordList.upload.method.$this->value.title";
+    }
 }
