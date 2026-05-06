@@ -119,7 +119,7 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
 
     public function showConfirmDeletePasswordList(): void
     {
-        $password_lists = $this->getPasswordListsFromQuery();
+        $password_lists = $this->getPasswordListsFromRequest();
 
         $confirmation = new ilConfirmationGUI();
         $confirmation->setFormAction(
@@ -152,7 +152,7 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
 
     public function deletePasswordList(): void
     {
-        $password_lists = $this->getPasswordListsFromQuery();
+        $password_lists = $this->getPasswordListsFromRequest();
 
         $ids_deleted = [];
         $ids_not_deleted = [];
@@ -213,7 +213,7 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
     private function setPasswordListActive(bool $active): bool
     {
         $success = true;
-        foreach ($this->getPasswordListsFromQuery() as $password_list) {
+        foreach ($this->getPasswordListsFromRequest() as $password_list) {
             if (!$this->password_list_repo->update($password_list->setActive($active))) {
                 $success = false;
             }
@@ -224,7 +224,7 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
 
     public function updateUrlPasswordList(): void
     {
-        $password_lists = $this->getPasswordListsFromQuery([PasswordListType::URL]);
+        $password_lists = $this->getPasswordListsFromRequest([PasswordListType::URL]);
 
         $password_list_with_changes = [];
 
@@ -283,7 +283,7 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
      * @return list<PasswordList>
      * @throws ilCtrlException
      */
-    private function getPasswordListsFromQuery(array $filter_by_type = []): array
+    private function getPasswordListsFromRequest(array $filter_by_type = []): array
     {
         $password_lists = [];
 
