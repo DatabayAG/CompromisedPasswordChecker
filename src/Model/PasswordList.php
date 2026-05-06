@@ -30,7 +30,7 @@ class PasswordList
 
 
     public function __construct(
-        private readonly string $name,
+        private string $name,
         private readonly DateTime $created_at,
         private readonly string $rid,
         private bool $active,
@@ -54,6 +54,12 @@ class PasswordList
     public function getName(): string
     {
         return $this->name;
+    }
+
+    public function setName(string $name): self
+    {
+        $this->name = $name;
+        return $this;
     }
 
     public function getCreatedAt(): DateTime
