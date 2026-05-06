@@ -138,6 +138,10 @@ class PasswordListOverviewTable implements DataRetrieval
             $disabled_actions = [];
             $disabled_actions[] = $active ? "activate" : "deactivate";
 
+            if (!in_array($row["type"], [PasswordListType::URL], true)) {
+                $disabled_actions[] = "update_url_password_list";
+            }
+
             foreach ($disabled_actions as $disabled_action) {
                 $data_row = $data_row->withDisabledAction($disabled_action);
             }
@@ -204,6 +208,11 @@ class PasswordListOverviewTable implements DataRetrieval
                     $this->plugin->txt("config.passwordList.overview.deactivate"),
                     "deactivate",
                     PluginConfigCommand::DEACTIVATE_PASSWORD_LIST
+                ),
+                "update_url_password_list" => $this->buildTableAction(
+                    $this->plugin->txt("config.passwordList.overview.updateUrlPasswordList"),
+                    "update_url_password_list",
+                    PluginConfigCommand::UPDATE_URL_PASSWORD_LIST
                 ),
             ])
             ->withRequest($this->request);

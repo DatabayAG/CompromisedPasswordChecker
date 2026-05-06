@@ -25,6 +25,10 @@ config.passwordList.overview.delete.failure#:#Die folgenden Passwort-Listen konn
 config.passwordList.overview.activate#:#Aktivieren
 config.passwordList.overview.deactivate#:#Deaktivieren
 
+config.passwordList.overview.updateUrlPasswordList#:#Aktualisieren
+config.passwordList.overview.updateUrlPasswordList.success#:#Die folgenden Passwort-Listen wurden mit neuem Inhalt aktualisiert: <br><ul>%s</ul>
+config.passwordList.overview.updateUrlPasswordList.success.noChanges#:#Keine Passwort-Listen mussten mit neuem Inhalt aktualisiert werden.
+
 config.passwordList.upload.title#:#Neue Passwort-Liste hochladen
 
 config.passwordList.upload.failure#:#Hochladen fehlgeschlagen.

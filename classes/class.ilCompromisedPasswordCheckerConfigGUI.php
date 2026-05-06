@@ -222,6 +222,67 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
         return $success;
     }
 
+    public function updateUrlPasswordList(): void
+    {
+        $password_lists = array_filter(
+            $this->getPasswordListsFromQuery(),
+            static function (PasswordList $password_list): bool {
+                return $password_list->getType() === PasswordListType::URL;
+            }
+        );
+
+        $password_list_with_changes = [];
+
+        foreach ($password_lists as $password_list) {
+            try {
+                $content = $this->plugin->downloadUrlPasswordListContent($password_list->getUrl());
+            } catch (Exception $ex) {
+                $this->dic->logger()->root()->error(
+                    "Downloading url password list content failed with error: {$ex->getMessage()}"
+                );
+                continue;
+            }
+            $current_content = $this->resource_storage
+                ->consume()
+                ->stream(new ResourceIdentification($password_list->getRid()))
+                ->getStream()
+                ->getContents();
+
+            if ($content === $current_content) {
+                continue;
+            }
+
+
+            $password_list_with_changes[] = $password_list;
+
+            $this->resource_storage->manage()->replaceWithStream(
+                new ResourceIdentification($password_list->getRid()),
+                Streams::ofString($content),
+                new PasswordListStakeholder()
+            );
+        }
+
+        if ($password_list_with_changes === []) {
+            $this->ui_util->sendSuccess(
+                $this->plugin->txt("config.passwordList.overview.updateUrlPasswordList.success.noChanges"),
+                true
+            );
+            $this->ctrl->redirectByClass(self::class, PluginConfigCommand::SHOW_PASSWORD_LIST_OVERVIEW->value);
+        }
+
+        $this->ui_util->sendSuccess(sprintf(
+            $this->plugin->txt("config.passwordList.overview.updateUrlPasswordList.success"),
+            implode(
+                "",
+                array_map(static function (PasswordList $password_list): string {
+                    return "<li>{$password_list->__toString()}</li>";
+                }, $password_list_with_changes)
+            )
+        ), true);
+
+        $this->ctrl->redirectByClass(self::class, PluginConfigCommand::SHOW_PASSWORD_LIST_OVERVIEW->value);
+    }
+
     /**
      * @return list<PasswordList>
      * @throws ilCtrlException
