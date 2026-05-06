@@ -134,7 +134,7 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
             $confirmation->addItem(
                 ilCompromisedPasswordCheckerPlugin::ID . "_pass_list_id[]",
                 $password_list_id,
-                "$password_list_id | {$password_list->getName()} | {$password_list->getType()->value} | {$password_list->getComparisonType()->value}"
+                $password_list->__toString()
             );
         }
 
