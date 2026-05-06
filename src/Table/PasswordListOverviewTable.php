@@ -27,6 +27,7 @@ use ilCtrlInterface;
 use ILIAS\Data\Factory as DataFactory;
 use ILIAS\Data\Order;
 use ILIAS\Data\Range;
+use ILIAS\Plugin\CompromisedPasswordChecker\Enum\PasswordListComparisonType;
 use ILIAS\Plugin\CompromisedPasswordChecker\Enum\PasswordListType;
 use ILIAS\Plugin\CompromisedPasswordChecker\Enum\PluginConfigCommand;
 use ILIAS\Plugin\CompromisedPasswordChecker\Enum\TableActionType;
@@ -122,6 +123,9 @@ class PasswordListOverviewTable implements DataRetrieval
                         ->withOpenInNewViewport(true)
                 )
                 : "";
+            $row["type"] = $this->plugin->txt($row["type"]->toTitleTranslationKey());
+            $row["comparison_type"] = $this->plugin->txt($row["comparison_type"]->toTitleTranslationKey());
+
 
             $row["created_at"] = (new DateTimeImmutable())
                 ->setTimestamp((int) $row["created_at"])
@@ -204,7 +208,15 @@ class PasswordListOverviewTable implements DataRetrieval
 
     /**
      * @param PasswordList[] $password_lists
-     * @return list<array{id: int, name: string, created_at: int, file: string, active: bool}>
+     * @return list<array{
+     *     id: int,
+     *     name: string,
+     *     created_at: int,
+     *     file: string,
+     *     active: bool,
+     *     type: PasswordListType,
+     *     comparison_type: PasswordListComparisonType
+     * }>
      */
     private function buildTableRows(array $password_lists): array
     {
@@ -217,8 +229,8 @@ class PasswordListOverviewTable implements DataRetrieval
                 "created_at" => $password_list->getCreatedAt()->getTimestamp(),
                 "file" => $this->resource_storage->consume()->src(new ResourceIdentification($password_list->getRid()))->getSrc(),
                 "active" => $password_list->isActive(),
-                "type" => $this->plugin->txt($password_list->getType()->toTitleTranslationKey()),
-                "comparison_type" => $this->plugin->txt($password_list->getComparisonType()->toTitleTranslationKey()),
+                "type" => $password_list->getType(),
+                "comparison_type" => $password_list->getComparisonType(),
             ];
         }
 
