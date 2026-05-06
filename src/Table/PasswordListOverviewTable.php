@@ -193,22 +193,22 @@ class PasswordListOverviewTable implements DataRetrieval
             ->withId(self::ID)
             ->withActions([
                 "delete" => $this->buildTableAction(
-                    $this->plugin->txt("config.passwordList.overview.delete"),
+                    $this->plugin->txt("config.passwordList.overview.action.delete"),
                     "delete",
                     PluginConfigCommand::SHOW_CONFIRM_DELETE_PASSWORD_LIST
                 ),
                 "activate" => $this->buildTableAction(
-                    $this->plugin->txt("config.passwordList.overview.activate"),
+                    $this->plugin->txt("config.passwordList.overview.action.activate"),
                     "activate",
                     PluginConfigCommand::ACTIVATE_PASSWORD_LIST
                 ),
                 "deactivate" => $this->buildTableAction(
-                    $this->plugin->txt("config.passwordList.overview.deactivate"),
+                    $this->plugin->txt("config.passwordList.overview.action.deactivate"),
                     "deactivate",
                     PluginConfigCommand::DEACTIVATE_PASSWORD_LIST
                 ),
                 "update_url_password_list" => $this->buildTableAction(
-                    $this->plugin->txt("config.passwordList.overview.updateUrlPasswordList"),
+                    $this->plugin->txt("config.passwordList.overview.action.update.passwordList.url"),
                     "update_url_password_list",
                     PluginConfigCommand::UPDATE_URL_PASSWORD_LIST
                 ),

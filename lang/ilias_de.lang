@@ -18,16 +18,16 @@ config.passwordList.overview.table.active#:#Aktiv
 config.passwordList.overview.table.type#:#Typ
 config.passwordList.overview.table.comparison_type#:#Vergleichstyp
 
-config.passwordList.overview.delete#:#Löschen
-config.passwordList.overview.delete.confirm#:#Sind Sie sicher, dass Sie die folgenden Passwort-Listen löschen wollen?
-config.passwordList.overview.delete.success#:#Die folgenden Passwort-Listen wurden gelöscht: <br><ul>%s</ul>
-config.passwordList.overview.delete.failure#:#Die folgenden Passwort-Listen konnten nicht gelöscht werden: <br><ul>%s</ul>
-config.passwordList.overview.activate#:#Aktivieren
-config.passwordList.overview.deactivate#:#Deaktivieren
+config.passwordList.overview.action.delete#:#Löschen
+config.passwordList.overview.action.delete.confirm#:#Sind Sie sicher, dass Sie die folgenden Passwort-Listen löschen wollen?
+config.passwordList.overview.action.delete.success#:#Die folgenden Passwort-Listen wurden gelöscht: <br><ul>%s</ul>
+config.passwordList.overview.action.delete.failure#:#Die folgenden Passwort-Listen konnten nicht gelöscht werden: <br><ul>%s</ul>
+config.passwordList.overview.action.activate#:#Aktivieren
+config.passwordList.overview.action.deactivate#:#Deaktivieren
 
-config.passwordList.overview.updateUrlPasswordList#:#Aktualisieren
-config.passwordList.overview.updateUrlPasswordList.success#:#Die folgenden Passwort-Listen wurden mit neuem Inhalt aktualisiert: <br><ul>%s</ul>
-config.passwordList.overview.updateUrlPasswordList.success.noChanges#:#Keine Passwort-Listen mussten mit neuem Inhalt aktualisiert werden.
+config.passwordList.overview.action.update.passwordList.url#:#Aktualisieren
+config.passwordList.overview.action.update.passwordList.url.success#:#Die folgenden Passwort-Listen wurden mit neuem Inhalt aktualisiert: <br><ul>%s</ul>
+config.passwordList.overview.action.update.passwordList.url.success.noChanges#:#Keine Passwort-Listen mussten mit neuem Inhalt aktualisiert werden.
 
 config.passwordList.upload.title#:#Neue Passwort-Liste hochladen
 
