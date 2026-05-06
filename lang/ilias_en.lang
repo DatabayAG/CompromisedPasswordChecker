@@ -25,6 +25,10 @@ config.passwordList.overview.delete.failure#:#The following password lists could
 config.passwordList.overview.activate#:#Activate
 config.passwordList.overview.deactivate#:#Deactivate
 
+config.passwordList.overview.updateUrlPasswordList#:#Update
+config.passwordList.overview.updateUrlPasswordList.success#:#The following password lists were updated with new content: <br><ul>%s</ul>
+config.passwordList.overview.updateUrlPasswordList.success.noChanges#:#No password lists had to be updated with new content.
+
 config.passwordList.upload.title#:#Upload a new Password list
 
 config.passwordList.upload.failure#:#Upload failed.
