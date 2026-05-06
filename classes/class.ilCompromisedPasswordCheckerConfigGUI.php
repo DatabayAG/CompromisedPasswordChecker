@@ -224,12 +224,7 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
 
     public function updateUrlPasswordList(): void
     {
-        $password_lists = array_filter(
-            $this->getPasswordListsFromQuery(),
-            static function (PasswordList $password_list): bool {
-                return $password_list->getType() === PasswordListType::URL;
-            }
-        );
+        $password_lists = $this->getPasswordListsFromQuery([PasswordListType::URL]);
 
         $password_list_with_changes = [];
 
@@ -284,10 +279,11 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
     }
 
     /**
+     * @param list<PasswordListType> $filter_by_type
      * @return list<PasswordList>
      * @throws ilCtrlException
      */
-    private function getPasswordListsFromQuery(): array
+    private function getPasswordListsFromQuery(array $filter_by_type = []): array
     {
         $password_lists = [];
 
@@ -340,6 +336,15 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
         if ($password_lists === []) {
             $this->ui_util->sendFailure($this->plugin->txt("passwordLists.notFound"), true);
             $this->ctrl->redirectByClass(self::class, PluginConfigCommand::SHOW_PASSWORD_LIST_OVERVIEW->value);
+        }
+
+        if ($filter_by_type !== []) {
+            return array_filter(
+                $password_lists,
+                static function (PasswordList $password_list) use ($filter_by_type): bool {
+                    return in_array($password_list->getType(), $filter_by_type, true);
+                }
+            );
         }
 
         return $password_lists;
