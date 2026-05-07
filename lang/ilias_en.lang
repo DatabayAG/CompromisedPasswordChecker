@@ -10,6 +10,9 @@ config.tab.passwordList.main#:#Password-Lists
 config.tab.passwordList.overview#:#Overview
 config.tab.passwordList.upload#:#Upload
 
+config.general.haveibeenpwned.title#:#Abfrage der <strong>Have I Been Pwned</strong> Api
+config.general.haveibeenpwned.info#:#In addition to comparing the password with the stored <a href="%s" target="_blank">password lists</a>, <br> the <a href="https://haveibeenpwned.com/" target="_blank">Have I Been Pwned</a> API is also queried to see if the password is known there.<br><br>To reduce the number of API requests, the passwords of these requests are stored in an automatically created <strong>%s</strong> password list.
+
 config.passwordList.overview.table.id#:#ID
 config.passwordList.overview.table.name#:#Name
 config.passwordList.overview.table.createdAt#:#Uploaded
