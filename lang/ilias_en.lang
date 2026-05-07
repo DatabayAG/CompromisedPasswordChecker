@@ -26,6 +26,7 @@ config.passwordList.overview.action.activate#:#Activate
 config.passwordList.overview.action.deactivate#:#Deactivate
 
 config.passwordList.overview.action.update.passwordList.url#:#Update
+config.passwordList.overview.action.update.passwordList.url.multi#:#Update (URL)
 config.passwordList.overview.action.update.passwordList.url.success#:#The following password lists were updated with new content: <br><ul>%s</ul>
 config.passwordList.overview.action.update.passwordList.url.success.noChanges#:#No password lists had to be updated with new content.
 

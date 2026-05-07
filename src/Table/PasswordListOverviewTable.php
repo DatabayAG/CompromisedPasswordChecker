@@ -140,6 +140,7 @@ class PasswordListOverviewTable implements DataRetrieval
 
             if ($row["type"] !== PasswordListType::URL) {
                 $disabled_actions[] = "update_url_password_list";
+                $disabled_actions[] = "update_url_password_list_multi";
             }
 
             if ($row["type"] !== PasswordListType::FILE) {
@@ -220,7 +221,14 @@ class PasswordListOverviewTable implements DataRetrieval
                 "update_url_password_list" => $this->buildTableAction(
                     $this->plugin->txt("config.passwordList.overview.action.update.passwordList.url"),
                     "update_url_password_list",
-                    PluginConfigCommand::UPDATE_URL_PASSWORD_LIST
+                    PluginConfigCommand::UPDATE_URL_PASSWORD_LIST,
+                    TableActionType::SINGLE
+                ),
+                "update_url_password_list_multi" => $this->buildTableAction(
+                    $this->plugin->txt("config.passwordList.overview.action.update.passwordList.url.multi"),
+                    "update_url_password_list_multi",
+                    PluginConfigCommand::UPDATE_URL_PASSWORD_LIST,
+                    TableActionType::MULTI
                 ),
                 "update_file_password_list" => $this->buildTableAction(
                     $this->plugin->txt("config.passwordList.overview.action.update.passwordList.file"),
