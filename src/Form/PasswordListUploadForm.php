@@ -27,7 +27,6 @@ use ILIAS\Plugin\CompromisedPasswordChecker\Enum\PluginConfigCommand;
 use ilPropertyFormGUI;
 use ilRadioGroupInputGUI;
 use ilRadioOption;
-use ilTextAreaInputGUI;
 use ilUriInputGUI;
 
 class PasswordListUploadForm extends ilPropertyFormGUI
@@ -130,14 +129,10 @@ class PasswordListUploadForm extends ilPropertyFormGUI
             PasswordListType::MANUAL->value
         );
 
-        $entries = new ilTextAreaInputGUI(
-            $this->plugin->txt("config.passwordList.upload.method.manual.entries"),
-            "entries"
-        );
-        $entries->setInfo($this->plugin->txt("config.passwordList.upload.method.manual.info"));
-
-        $entries->setRequired(true);
-        $option->addSubItem($entries);
+        $manual_form = new PasswordListManualUploadForm();
+        foreach ($manual_form->getItems() as $item) {
+            $option->addSubItem($item);
+        }
 
         return $option;
     }
