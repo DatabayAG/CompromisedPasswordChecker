@@ -524,6 +524,21 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
                 break;
             case PasswordListType::MANUAL:
                 $content = $form->getInput("entries");
+
+                $content = mb_convert_encoding($content, "UTF-8", mb_detect_encoding($content));
+
+                if ($content === false) {
+                    $this->ui_util->sendFailure($this->plugin->txt("config.passwordList.upload.failure.invalidContentType"), true);
+                    $this->showPasswordListUpload($form);
+                    return;
+                }
+
+                if ($content === "") {
+                    $this->ui_util->sendFailure($this->plugin->txt("config.passwordList.upload.failure.empty"), true);
+                    $this->showPasswordListUpload($form);
+                    return;
+                }
+
                 $content = str_replace("\r\n", "\n", $content);
 
                 $rid = $this->resource_storage->manage()->stream(
