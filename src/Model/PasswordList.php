@@ -25,7 +25,7 @@ use ILIAS\Plugin\CompromisedPasswordChecker\Enum\PasswordListComparisonType;
 use ILIAS\Plugin\CompromisedPasswordChecker\Enum\PasswordListType;
 use ILIAS\ResourceStorage\Identification\ResourceIdentification;
 
-class PasswordList
+class PasswordList implements \Stringable
 {
     private int $id;
     private string $content = "";
