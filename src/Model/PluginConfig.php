@@ -24,4 +24,16 @@ use ILIAS\Plugin\Libraries\IliasConfigLoader\Model\Config\SettingsConfig;
 
 class PluginConfig extends SettingsConfig
 {
+    private bool $query_haveibeenpwned = false;
+
+    public function isQueryHaveibeenpwned(): bool
+    {
+        return $this->query_haveibeenpwned;
+    }
+
+    public function setQueryHaveibeenpwned(bool $query_haveibeenpwned): self
+    {
+        $this->query_haveibeenpwned = $query_haveibeenpwned;
+        return $this;
+    }
 }

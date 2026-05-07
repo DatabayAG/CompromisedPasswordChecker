@@ -103,7 +103,7 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
 
         $plugin_config = $this->plugin->getPluginConfig();
 
-        //ToDo: save into plugin_config
+        $plugin_config->setQueryHaveibeenpwned((bool) $form->getInput("query_haveibeenpwned"));
 
         $plugin_config->save();
         $this->ui_util->sendSuccess($this->plugin->txt("general.update.success"), true);
