@@ -36,7 +36,7 @@ class PasswordList
         private readonly string $rid,
         private bool $active,
         private readonly PasswordListType $type,
-        private readonly PasswordListComparisonType $comparison_type,
+        private PasswordListComparisonType $comparison_type,
         private readonly ?string $url = null,
     ) {
     }
@@ -92,6 +92,12 @@ class PasswordList
     public function getComparisonType(): PasswordListComparisonType
     {
         return $this->comparison_type;
+    }
+
+    public function setComparisonType(PasswordListComparisonType $comparison_type): self
+    {
+        $this->comparison_type = $comparison_type;
+        return $this;
     }
 
     public function getUrl(): ?string

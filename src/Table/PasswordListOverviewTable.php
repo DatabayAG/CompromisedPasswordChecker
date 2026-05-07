@@ -242,6 +242,12 @@ class PasswordListOverviewTable implements DataRetrieval
                     PluginConfigCommand::SHOW_UPDATE_MANUAL_PASSWORD_LIST,
                     TableActionType::SINGLE
                 ),
+                "update_password_list_comparison_type" => $this->buildTableAction(
+                    $this->plugin->txt("config.passwordList.overview.action.update.passwordList.comparisonType"),
+                    "update_password_list_comparison_type",
+                    PluginConfigCommand::SHOW_UPDATE_PASSWORD_LIST_COMPARISON_TYPE,
+                    TableActionType::SINGLE
+                )
             ])
             ->withRequest($this->request);
     }
