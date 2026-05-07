@@ -34,6 +34,11 @@ config.passwordList.overview.action.update.passwordList.file.success#:#Die Passw
 config.passwordList.overview.action.update.passwordList.file.success.noChanges#:#Passwort-Liste mit der ID <strong>%s</strong> musste nicht mit neuem Inhalt aktualisiert werden.
 config.passwordList.overview.action.update.passwordList.file.error.update.name#:#Beim Aktualisieren des Dateinamens ist ein Fehler aufgetreten. Die Passwortliste wurde nicht aktualisiert!
 
+config.passwordList.overview.action.update.passwordList.manual#:#Aktualisieren
+config.passwordList.overview.action.update.passwordList.manual.success#:#Die Passwort-Listen mit der ID <strong>%s</strong> wurde mit neuem Inhalt aktualisiert
+config.passwordList.overview.action.update.passwordList.manual.success.noChanges#:#Passwort-Liste mit der ID <strong>%s</strong> musste nicht mit neuem Inhalt aktualisiert werden.
+
+
 config.passwordList.upload.title#:#Neue Passwort-Liste hochladen
 
 config.passwordList.upload.failure#:#Hochladen fehlgeschlagen.
