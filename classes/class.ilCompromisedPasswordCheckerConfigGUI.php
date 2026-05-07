@@ -216,7 +216,7 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
     private function setPasswordListActive(bool $active): bool
     {
         $success = true;
-        foreach ($this->getPasswordListsFromRequest() as $password_list) {
+        foreach ($this->getPasswordListsFromRequest([PasswordListType::HAVE_I_BEEN_PWNED], true) as $password_list) {
             if (!$this->password_list_repo->update($password_list->setActive($active))) {
                 $success = false;
             }
@@ -465,7 +465,7 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
     {
         $this->injectTabs(PluginConfigTab::PASSWORD_LIST, PluginConfigTab::SUB_PASSWORD_LIST_OVERVIEW);
 
-        $password_lists = $this->getPasswordListsFromRequest();
+        $password_lists = $this->getPasswordListsFromRequest([PasswordListType::HAVE_I_BEEN_PWNED], true);
 
         if ($password_lists === []) {
             $this->ui_util->sendFailure($this->plugin->txt("passwordLists.notFound"), true);
@@ -492,7 +492,7 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
 
     public function saveUpdatePasswordListComparisonType(): void
     {
-        $password_lists = $this->getPasswordListsFromRequest();
+        $password_lists = $this->getPasswordListsFromRequest([PasswordListType::HAVE_I_BEEN_PWNED], true);
 
         if ($password_lists === []) {
             $this->ui_util->sendFailure($this->plugin->txt("passwordLists.notFound"), true);

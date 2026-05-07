@@ -137,6 +137,17 @@ class PasswordListOverviewTable implements DataRetrieval
             $disabled_actions = [];
             $disabled_actions[] = $active ? "activate" : "deactivate";
 
+            if ($row["type"] === PasswordListType::HAVE_I_BEEN_PWNED) {
+                $disabled_actions = array_merge(
+                    $disabled_actions,
+                    [
+                        "activate",
+                        "deactivate",
+                        "update_password_list_comparison_type"
+                    ]
+                );
+            }
+
             if ($row["type"] !== PasswordListType::URL) {
                 $disabled_actions[] = "update_url_password_list";
                 $disabled_actions[] = "update_url_password_list_multi";

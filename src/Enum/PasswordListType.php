@@ -26,6 +26,7 @@ enum PasswordListType: string
     case MANUAL = "manual";
     case FILE = "file";
     case UNKNOWN = "unknown";
+    case HAVE_I_BEEN_PWNED = "haveibeenpwned";
 
     public function toTitleTranslationKey(): string
     {

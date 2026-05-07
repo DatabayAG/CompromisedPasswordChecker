@@ -22,7 +22,6 @@ use ilCompromisedPasswordCheckerConfigGUI;
 use ilCompromisedPasswordCheckerPlugin;
 use ilGlobalTemplateInterface;
 use ILIAS\DI\Container;
-use ILIAS\Plugin\CompromisedPasswordChecker\Enum\PasswordListType;
 use ILIAS\Plugin\CompromisedPasswordChecker\Enum\PluginConfigCommand;
 use ilPropertyFormGUI;
 
@@ -58,8 +57,7 @@ class PluginConfigForm extends ilPropertyFormGUI
                 $this->ctrl->getLinkTargetByClass(
                     ilCompromisedPasswordCheckerConfigGUI::class,
                     PluginConfigCommand::SHOW_PASSWORD_LIST_OVERVIEW->value,
-                ),
-                PasswordListType::MANUAL->value
+                )
             )
         );
         $this->addItem($query_haveibeenpwned);
