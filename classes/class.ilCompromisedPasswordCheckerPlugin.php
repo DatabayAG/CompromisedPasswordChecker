@@ -40,8 +40,8 @@ class ilCompromisedPasswordCheckerPlugin extends ilUserInterfaceHookPlugin
 {
     /** @var string */
     public const ID = "cpc";
-    private const HAVE_I_BEEN_PWNED_API_REQUEST_BASE_URL = "https://api.pwnedpasswords.com/range";
-    private const HAVE_I_BEEN_PWNED_PASSWORD_HASH_PREFIX_CHAR_COUNT = 5;
+    private const string HAVE_I_BEEN_PWNED_API_REQUEST_BASE_URL = "https://api.pwnedpasswords.com/range";
+    private const int HAVE_I_BEEN_PWNED_PASSWORD_HASH_PREFIX_CHAR_COUNT = 5;
 
     private static ?self $instance = null;
     public Container $dic;
