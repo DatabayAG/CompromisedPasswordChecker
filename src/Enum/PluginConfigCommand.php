@@ -39,5 +39,7 @@ enum PluginConfigCommand: string
     case SAVE_UPDATE_FILE_PASSWORD_LIST = "saveUpdateFilePasswordList";
     case SHOW_UPDATE_MANUAL_PASSWORD_LIST = "showUpdateManualPasswordList";
     case SAVE_UPDATE_MANUAL_PASSWORD_LIST = "saveUpdateManualPasswordList";
+    case SHOW_UPDATE_PASSWORD_LIST_COMPARISON_TYPE = "showUpdatePasswordListComparisonType";
+    case SAVE_UPDATE_PASSWORD_LIST_COMPARISON_TYPE = "saveUpdatePasswordListComparisonType";
 
 }

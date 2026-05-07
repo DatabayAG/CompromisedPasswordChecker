@@ -24,6 +24,7 @@ use ILIAS\Plugin\CompromisedPasswordChecker\Enum\PasswordListComparisonType;
 use ILIAS\Plugin\CompromisedPasswordChecker\Enum\PasswordListType;
 use ILIAS\Plugin\CompromisedPasswordChecker\Enum\PluginConfigCommand;
 use ILIAS\Plugin\CompromisedPasswordChecker\Enum\PluginConfigTab;
+use ILIAS\Plugin\CompromisedPasswordChecker\Form\PasswordListComparisonTypeForm;
 use ILIAS\Plugin\CompromisedPasswordChecker\Form\PasswordListFileUploadForm;
 use ILIAS\Plugin\CompromisedPasswordChecker\Form\PasswordListManualUploadForm;
 use ILIAS\Plugin\CompromisedPasswordChecker\Form\PasswordListUploadForm;
@@ -456,6 +457,86 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
         $this->ui_util->sendSuccess(sprintf(
             $this->plugin->txt("config.passwordList.overview.action.update.passwordList.file.success"),
             $password_list->getId()
+        ), true);
+        $this->ctrl->redirectByClass(self::class, PluginConfigCommand::SHOW_PASSWORD_LIST_OVERVIEW->value);
+    }
+
+    public function showUpdatePasswordListComparisonType(?PasswordListComparisonTypeForm $form = null): void
+    {
+        $this->injectTabs(PluginConfigTab::PASSWORD_LIST, PluginConfigTab::SUB_PASSWORD_LIST_OVERVIEW);
+
+        $password_lists = $this->getPasswordListsFromRequest();
+
+        if ($password_lists === []) {
+            $this->ui_util->sendFailure($this->plugin->txt("passwordLists.notFound"), true);
+            $this->ctrl->redirectByClass(self::class, PluginConfigCommand::SHOW_PASSWORD_LIST_OVERVIEW->value);
+        }
+
+        $password_list = current($password_lists);
+
+        if (!$form) {
+            $this->ctrl->setParameterByClass(
+                self::class,
+                ilCompromisedPasswordCheckerPlugin::ID . "_pass_list_id",
+                $password_list->getId()
+            );
+            $form = new PasswordListComparisonTypeForm();
+
+            $form->setValuesByArray([
+                "comparison_type" => $password_list->getComparisonType()->value
+            ], true);
+        }
+
+        $this->main_tpl->setContent($form->getHTML());
+    }
+
+    public function saveUpdatePasswordListComparisonType(): void
+    {
+        $password_lists = $this->getPasswordListsFromRequest();
+
+        if ($password_lists === []) {
+            $this->ui_util->sendFailure($this->plugin->txt("passwordLists.notFound"), true);
+            $this->ctrl->redirectByClass(self::class, PluginConfigCommand::SHOW_PASSWORD_LIST_OVERVIEW->value);
+        }
+
+        $password_list = current($password_lists);
+
+        $form = new PasswordListComparisonTypeForm();
+        if (!$form->checkInput()) {
+            $this->ui_util->sendFailure($this->plugin->txt("general.update.failed"));
+            $form->setValuesByPost();
+            $this->showUpdatePasswordListComparisonType($form);
+            return;
+        }
+
+        $form->setValuesByPost();
+
+        $comparison_type = PasswordListComparisonType::tryFrom($form->getInput("comparison_type")) ?? PasswordListComparisonType::EQUALS;
+
+        if ($password_list->getComparisonType() === $comparison_type) {
+            $this->ui_util->sendSuccess(sprintf(
+                $this->plugin->txt("config.passwordList.overview.action.update.passwordList.comparisonType.success.noChanges"),
+                $password_list->getId(),
+            ), true);
+            $this->ctrl->redirectByClass(self::class, PluginConfigCommand::SHOW_PASSWORD_LIST_OVERVIEW->value);
+        }
+
+        $password_list->setComparisonType($comparison_type);
+
+        if (!$this->password_list_repo->update($password_list)) {
+            $this->ui_util->sendFailure(
+                $this->plugin->txt("config.passwordList.overview.action.update.passwordList.comparisonType.error.update.comparisonType"),
+                true
+            );
+            $form->setValuesByPost();
+            $this->showUpdatePasswordListComparisonType($form);
+            return;
+        }
+
+        $this->ui_util->sendSuccess(sprintf(
+            $this->plugin->txt("config.passwordList.overview.action.update.passwordList.comparisonType.success"),
+            $password_list->getId(),
+            $password_list->getComparisonType()->toTitleTranslationKey()
         ), true);
         $this->ctrl->redirectByClass(self::class, PluginConfigCommand::SHOW_PASSWORD_LIST_OVERVIEW->value);
     }

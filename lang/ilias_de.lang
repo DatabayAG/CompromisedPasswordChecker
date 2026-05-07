@@ -42,6 +42,10 @@ config.passwordList.overview.action.update.passwordList.manual#:#Aktualisieren
 config.passwordList.overview.action.update.passwordList.manual.success#:#Die Passwort-Listen mit der ID <strong>%s</strong> wurde mit neuem Inhalt aktualisiert
 config.passwordList.overview.action.update.passwordList.manual.success.noChanges#:#Passwort-Liste mit der ID <strong>%s</strong> musste nicht mit neuem Inhalt aktualisiert werden.
 
+config.passwordList.overview.action.update.passwordList.comparisonType#:#Vergleichstyp ändern
+config.passwordList.overview.action.update.passwordList.comparisonType.success#:#Die Passwort-Listen mit der ID <strong>%s</strong> wurde erfolgreich auf den Vergleichstyp <strong>%s</strong> geändert.
+config.passwordList.overview.action.update.passwordList.comparisonType.success.noChanges#:#Passwort-Liste mit der ID <strong>%s</strong> musste nicht aktualisiert werden.
+config.passwordList.overview.action.update.passwordList.comparisonType.error.update.comparisonType#:#Beim Aktualisieren des Vergleichstyps ist ein Fehler aufgetreten. Die Passwortliste wurde nicht aktualisiert!
 
 config.passwordList.upload.title#:#Neue Passwort-Liste hochladen
 
@@ -63,6 +67,7 @@ config.passwordList.upload.method.manual.title#:#Manuell
 config.passwordList.upload.method.manual.entries#:#Einträge
 config.passwordList.upload.method.manual.info#:#Einträge manuell hinzufügen. <strong>1</strong> Passwort pro Zeile.
 
+config.passwordList.upload.comparisonType.form.title#:#Vergleichstyp ändern
 config.passwordList.upload.comparisonType.title#:#Vergleichstyp
 config.passwordList.upload.comparisonType.equals.title#:#Entspricht
 config.passwordList.upload.comparisonType.equals.info#:#Ein Passwort aus der Passwortliste entspricht <strong>exakt</strong> dem eingegebenen Passwort.
