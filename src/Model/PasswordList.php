@@ -23,11 +23,12 @@ namespace ILIAS\Plugin\CompromisedPasswordChecker\Model;
 use DateTime;
 use ILIAS\Plugin\CompromisedPasswordChecker\Enum\PasswordListComparisonType;
 use ILIAS\Plugin\CompromisedPasswordChecker\Enum\PasswordListType;
+use ILIAS\ResourceStorage\Identification\ResourceIdentification;
 
 class PasswordList
 {
     private int $id;
-
+    private string $content = "";
 
     public function __construct(
         private string $name,
@@ -96,6 +97,21 @@ class PasswordList
     public function getUrl(): ?string
     {
         return $this->url;
+    }
+
+    public function getFileContent(): string
+    {
+        if (!$this->content) {
+            global $DIC;
+
+            $this->content = $DIC->resourceStorage()
+                ->consume()
+                ->stream(new ResourceIdentification($this->getRid()))
+                ->getStream()
+                ->getContents();
+        }
+
+        return $this->content;
     }
 
     public function __toString(): string

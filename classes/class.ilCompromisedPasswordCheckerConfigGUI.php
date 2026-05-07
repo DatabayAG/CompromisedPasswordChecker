@@ -238,11 +238,7 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
                 );
                 continue;
             }
-            $current_content = $this->resource_storage
-                ->consume()
-                ->stream(new ResourceIdentification($password_list->getRid()))
-                ->getStream()
-                ->getContents();
+            $current_content = $password_list->getFileContent();
 
             if ($content === $current_content) {
                 continue;
@@ -329,11 +325,7 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
         $file_name = $file_info["file_name"];
         $content = $file_info["content"];
 
-        $current_content = $this->resource_storage
-            ->consume()
-            ->stream(new ResourceIdentification($password_list->getRid()))
-            ->getStream()
-            ->getContents();
+        $current_content = $password_list->getFileContent();
 
         if ($content === $current_content) {
             $this->ui_util->sendSuccess(
