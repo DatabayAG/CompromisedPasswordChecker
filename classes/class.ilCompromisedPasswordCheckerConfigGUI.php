@@ -546,7 +546,7 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
      * @return list<PasswordList>
      * @throws ilCtrlException
      */
-    private function getPasswordListsFromRequest(array $filter_by_type = []): array
+    private function getPasswordListsFromRequest(array $filter_by_type = [], bool $negate_filter_by_type = false): array
     {
         $password_lists = [];
 
@@ -608,8 +608,10 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
         if ($filter_by_type !== []) {
             return array_filter(
                 $password_lists,
-                static function (PasswordList $password_list) use ($filter_by_type): bool {
-                    return in_array($password_list->getType(), $filter_by_type, true);
+                static function (PasswordList $password_list) use ($negate_filter_by_type, $filter_by_type): bool {
+                    return $negate_filter_by_type
+                        ? !in_array($password_list->getType(), $filter_by_type, true)
+                        : in_array($password_list->getType(), $filter_by_type, true);
                 }
             );
         }
