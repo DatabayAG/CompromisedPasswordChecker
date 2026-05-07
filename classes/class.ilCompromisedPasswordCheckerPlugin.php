@@ -50,7 +50,7 @@ class ilCompromisedPasswordCheckerPlugin extends ilUserInterfaceHookPlugin
 
     private ?PluginConfig $plugin_config = null;
     private readonly ResourceStorage $resource_storage;
-    private ilLogger $logger;
+    private readonly ilLogger $logger;
 
     public function __construct(ilDBInterface $db, ilComponentRepositoryWrite $component_repository, string $id)
     {

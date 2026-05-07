@@ -568,9 +568,7 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
 
         if ($all_objects) {
             $password_lists = $this->password_list_repo->readAll();
-            $password_list_ids = array_map(static function (PasswordList $password_list): int {
-                return $password_list->getId();
-            }, $password_lists);
+            $password_list_ids = array_map(static fn(PasswordList $password_list): int => $password_list->getId(), $password_lists);
         } else {
             $password_list_ids = $this->http->wrapper()->query()->retrieve(
                 ilCompromisedPasswordCheckerPlugin::ID . "_pass_list_id",
@@ -608,11 +606,9 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
         if ($filter_by_type !== []) {
             return array_filter(
                 $password_lists,
-                static function (PasswordList $password_list) use ($negate_filter_by_type, $filter_by_type): bool {
-                    return $negate_filter_by_type
-                        ? !in_array($password_list->getType(), $filter_by_type, true)
-                        : in_array($password_list->getType(), $filter_by_type, true);
-                }
+                static fn(PasswordList $password_list): bool => $negate_filter_by_type
+                    ? !in_array($password_list->getType(), $filter_by_type, true)
+                    : in_array($password_list->getType(), $filter_by_type, true)
             );
         }
 
