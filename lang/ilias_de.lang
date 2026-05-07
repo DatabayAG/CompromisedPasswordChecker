@@ -11,7 +11,7 @@ config.tab.passwordList.overview#:#Übersicht
 config.tab.passwordList.upload#:#Hochladen
 
 config.general.haveibeenpwned.title#:#Abfrage der <strong>Have I Been Pwned</strong> Api
-config.general.haveibeenpwned.info#:#Zusätzlich zum Abgleich des Passworts mit den hinterlegten <a href="%s" target="_blank">Passwort-Listen</a> <br>wird ebenfalls die <a href="https://haveibeenpwned.com/" target="_blank">Have I Been Pwned</a> API abgefragt ob das Passwort dort bekannt ist.<br><br>Zur reduzierung der API anfragen werden die Passwörter dieser Anfragen in eine automatisch erstellte <strong>%s</strong> Passwort-Liste gespeichert.
+config.general.haveibeenpwned.info#:#Zusätzlich zum Abgleich des Passworts mit den hinterlegten <a href="%s" target="_blank">Passwort-Listen</a> <br>wird ebenfalls die <a href="https://haveibeenpwned.com/" target="_blank">Have I Been Pwned</a> API abgefragt ob das Passwort dort bekannt ist.<br><br>Zur reduzierung der API anfragen werden die Passwörter dieser Anfragen in eine automatisch erstellte Passwort-Liste gespeichert.<br><br> Beachten Sie, dass beim Deaktivieren dieser Option, nachdem Passwörter in dieser automatisch erstellten Passwortliste gespeichert wurden, <br>die Passwörter auch nicht mehr gegen diese Liste geprüft werden.
 
 config.passwordList.overview.table.id#:#ID
 config.passwordList.overview.table.name#:#Name
@@ -66,6 +66,8 @@ config.passwordList.upload.method.file.info#:#Datei mit <strong>1</strong> Passw
 config.passwordList.upload.method.manual.title#:#Manuell
 config.passwordList.upload.method.manual.entries#:#Einträge
 config.passwordList.upload.method.manual.info#:#Einträge manuell hinzufügen. <strong>1</strong> Passwort pro Zeile.
+
+config.passwordList.upload.method.haveibeenpwned.title#:#HaveIBeenPwned
 
 config.passwordList.upload.comparisonType.form.title#:#Vergleichstyp ändern
 config.passwordList.upload.comparisonType.title#:#Vergleichstyp
