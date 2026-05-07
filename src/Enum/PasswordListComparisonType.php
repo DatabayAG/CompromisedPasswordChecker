@@ -27,11 +27,11 @@ enum PasswordListComparisonType: string
 
     public function toTitleTranslationKey(): string
     {
-        return "config.passwordList.upload.comparison.type.{$this->value}.title";
+        return "config.passwordList.upload.comparisonType.{$this->value}.title";
     }
 
     public function toInfoTranslationKey(): string
     {
-        return "config.passwordList.upload.comparison.type.{$this->value}.info";
+        return "config.passwordList.upload.comparisonType.{$this->value}.info";
     }
 }
