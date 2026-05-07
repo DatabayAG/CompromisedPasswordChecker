@@ -37,4 +37,7 @@ enum PluginConfigCommand: string
     case UPDATE_URL_PASSWORD_LIST = "updateUrlPasswordList";
     case SHOW_UPDATE_FILE_PASSWORD_LIST = "showUpdateFilePasswordList";
     case SAVE_UPDATE_FILE_PASSWORD_LIST = "saveUpdateFilePasswordList";
+    case SHOW_UPDATE_MANUAL_PASSWORD_LIST = "showUpdateManualPasswordList";
+    case SAVE_UPDATE_MANUAL_PASSWORD_LIST = "saveUpdateManualPasswordList";
+
 }

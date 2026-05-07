@@ -25,6 +25,7 @@ use ILIAS\Plugin\CompromisedPasswordChecker\Enum\PasswordListType;
 use ILIAS\Plugin\CompromisedPasswordChecker\Enum\PluginConfigCommand;
 use ILIAS\Plugin\CompromisedPasswordChecker\Enum\PluginConfigTab;
 use ILIAS\Plugin\CompromisedPasswordChecker\Form\PasswordListFileUploadForm;
+use ILIAS\Plugin\CompromisedPasswordChecker\Form\PasswordListManualUploadForm;
 use ILIAS\Plugin\CompromisedPasswordChecker\Form\PasswordListUploadForm;
 use ILIAS\Plugin\CompromisedPasswordChecker\Form\PluginConfigForm;
 use ILIAS\Plugin\CompromisedPasswordChecker\Model\PasswordList;
@@ -350,6 +351,100 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
                 $this->showUpdateFilePasswordList($form);
                 return;
             }
+        }
+
+        $this->resource_storage->manage()->replaceWithStream(
+            new ResourceIdentification($password_list->getRid()),
+            Streams::ofString($content),
+            new PasswordListStakeholder()
+        );
+
+        $this->ui_util->sendSuccess(sprintf(
+            $this->plugin->txt("config.passwordList.overview.action.update.passwordList.file.success"),
+            $password_list->getId()
+        ), true);
+        $this->ctrl->redirectByClass(self::class, PluginConfigCommand::SHOW_PASSWORD_LIST_OVERVIEW->value);
+    }
+
+    public function showUpdateManualPasswordList(?PasswordListManualUploadForm $form = null): void
+    {
+        $this->injectTabs(PluginConfigTab::PASSWORD_LIST, PluginConfigTab::SUB_PASSWORD_LIST_OVERVIEW);
+
+        $password_lists = $this->getPasswordListsFromRequest([PasswordListType::MANUAL]);
+
+        if ($password_lists === []) {
+            $this->ui_util->sendFailure($this->plugin->txt("passwordLists.notFound"), true);
+            $this->ctrl->redirectByClass(self::class, PluginConfigCommand::SHOW_PASSWORD_LIST_OVERVIEW->value);
+        }
+
+        $password_list = current($password_lists);
+
+        if (!$form) {
+            $this->ctrl->setParameterByClass(
+                self::class,
+                ilCompromisedPasswordCheckerPlugin::ID . "_pass_list_id",
+                $password_list->getId()
+            );
+            $form = new PasswordListManualUploadForm();
+
+            $form->setValuesByArray([
+                "entries" => $password_list->getFileContent()
+            ], true);
+        }
+
+        $this->main_tpl->setContent($form->getHTML());
+    }
+
+    public function saveUpdateManualPasswordList(): void
+    {
+        $password_lists = $this->getPasswordListsFromRequest([PasswordListType::MANUAL]);
+
+        if ($password_lists === []) {
+            $this->ui_util->sendFailure($this->plugin->txt("passwordLists.notFound"), true);
+            $this->ctrl->redirectByClass(self::class, PluginConfigCommand::SHOW_PASSWORD_LIST_OVERVIEW->value);
+        }
+
+        $password_list = current($password_lists);
+
+        $form = new PasswordListManualUploadForm();
+        if (!$form->checkInput()) {
+            $this->ui_util->sendFailure($this->plugin->txt("general.update.failed"));
+            $form->setValuesByPost();
+            $this->showUpdateManualPasswordList($form);
+            return;
+        }
+
+        $form->setValuesByPost();
+
+        $content = $form->getInput("entries");
+
+        $content = mb_convert_encoding($content, "UTF-8", mb_detect_encoding($content));
+
+        if ($content === false) {
+            $this->ui_util->sendFailure($this->plugin->txt("config.passwordList.upload.failure.invalidContentType"), true);
+            $this->showUpdateManualPasswordList($form);
+            return;
+        }
+
+        if ($content === "") {
+            $this->ui_util->sendFailure($this->plugin->txt("config.passwordList.upload.failure.empty"), true);
+            $this->showUpdateManualPasswordList($form);
+            return;
+        }
+
+        $content = str_replace("\r\n", "\n", $content);
+
+        $current_content = $password_list->getFileContent();
+
+        if ($content === $current_content) {
+            $this->ui_util->sendSuccess(
+                sprintf(
+                    $this->plugin->txt("config.passwordList.overview.action.update.passwordList.manual.success.noChanges"),
+                    $password_list->getId()
+                ),
+                true
+            );
+            $this->ctrl->redirectByClass(self::class, PluginConfigCommand::SHOW_PASSWORD_LIST_OVERVIEW->value);
         }
 
         $this->resource_storage->manage()->replaceWithStream(
