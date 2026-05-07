@@ -63,11 +63,11 @@ config.passwordList.upload.method.manual.title#:#Manuell
 config.passwordList.upload.method.manual.entries#:#Einträge
 config.passwordList.upload.method.manual.info#:#Einträge manuell hinzufügen. <strong>1</strong> Passwort pro Zeile.
 
-config.passwordList.upload.comparison.type.title#:#Vergleichstyp
-config.passwordList.upload.comparison.type.equals.title#:#Entspricht
-config.passwordList.upload.comparison.type.equals.info#:#Ein Passwort aus der Passwortliste entspricht <strong>exakt</strong> dem eingegebenen Passwort.
-config.passwordList.upload.comparison.type.contains.title#:#Enthält
-config.passwordList.upload.comparison.type.contains.info#:#Ein Passwort aus der Passwortliste ist <strong>enthalten</strong> im eingegebenen Passwort.
+config.passwordList.upload.comparisonType.title#:#Vergleichstyp
+config.passwordList.upload.comparisonType.equals.title#:#Entspricht
+config.passwordList.upload.comparisonType.equals.info#:#Ein Passwort aus der Passwortliste entspricht <strong>exakt</strong> dem eingegebenen Passwort.
+config.passwordList.upload.comparisonType.contains.title#:#Enthält
+config.passwordList.upload.comparisonType.contains.info#:#Ein Passwort aus der Passwortliste ist <strong>enthalten</strong> im eingegebenen Passwort.
 
 passwordLists.notFound#:#Es konnten keine Passwort-Listen mit den angegebenen IDs gefunden werden.
 

@@ -63,7 +63,7 @@ class PasswordListUploadForm extends ilPropertyFormGUI
         $this->addItem($method);
 
         $comparison_type = new ilRadioGroupInputGUI(
-            $this->plugin->txt("config.passwordList.upload.comparison.type.title"),
+            $this->plugin->txt("config.passwordList.upload.comparisonType.title"),
             "comparison_type"
         );
 
