@@ -536,7 +536,7 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
         $this->ui_util->sendSuccess(sprintf(
             $this->plugin->txt("config.passwordList.overview.action.update.passwordList.comparisonType.success"),
             $password_list->getId(),
-            $password_list->getComparisonType()->toTitleTranslationKey()
+            $this->plugin->txt($password_list->getComparisonType()->toTitleTranslationKey())
         ), true);
         $this->ctrl->redirectByClass(self::class, PluginConfigCommand::SHOW_PASSWORD_LIST_OVERVIEW->value);
     }
