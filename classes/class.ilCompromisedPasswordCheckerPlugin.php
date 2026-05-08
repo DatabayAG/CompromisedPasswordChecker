@@ -191,7 +191,7 @@ class ilCompromisedPasswordCheckerPlugin extends ilUserInterfaceHookPlugin
 
             $content = mb_convert_encoding($content, "UTF-8", mb_detect_encoding($content));
 
-            if ($content === false) {
+            if (!is_string($content)) {
                 throw new Exception("Could not convert received content to UTF-8");
             }
 
