@@ -421,7 +421,7 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
 
         $content = mb_convert_encoding($content, "UTF-8", mb_detect_encoding($content));
 
-        if ($content === false) {
+        if (!is_string($content)) {
             $this->ui_util->sendFailure($this->plugin->txt("config.passwordList.upload.failure.invalidContentType"), true);
             $this->showUpdateManualPasswordList($form);
             return;
@@ -701,7 +701,7 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
 
                 $content = mb_convert_encoding($content, "UTF-8", mb_detect_encoding($content));
 
-                if ($content === false) {
+                if (!is_string($content)) {
                     $this->ui_util->sendFailure($this->plugin->txt("config.passwordList.upload.failure.invalidContentType"), true);
                     $this->showPasswordListUpload($form);
                     return;
@@ -781,7 +781,7 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
 
             $content = mb_convert_encoding($content, "UTF-8", mb_detect_encoding($content));
 
-            if ($content === false) {
+            if (!is_string($content)) {
                 throw new Exception($this->plugin->txt("config.passwordList.upload.failure.invalidContentType"));
             }
 
@@ -826,7 +826,7 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
 
             $content = mb_convert_encoding($content, "UTF-8", mb_detect_encoding($content));
 
-            if ($content === false) {
+            if (!is_string($content)) {
                 throw new Exception($this->plugin->txt("config.passwordList.upload.failure.invalidContentType"));
             }
 
