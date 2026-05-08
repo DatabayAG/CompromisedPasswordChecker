@@ -154,6 +154,7 @@ class ilCompromisedPasswordCheckerPlugin extends ilUserInterfaceHookPlugin
                     break 2;
                 }
             }
+            fclose($file_stream);
         }
 
         if ($errors === [] && $this->getPluginConfig()->isQueryHaveibeenpwned()) {
