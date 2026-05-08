@@ -80,3 +80,4 @@ config.passwordList.upload.comparisonType.contains.info#:#A password from the pa
 passwordLists.notFound#:#No password lists with the specified IDs could be found.
 
 checker.failure.foundInPasswordList#:#The password you entered was found in a list of compromised passwords. Please choose a different one!
+checker.failure.empty#:#No password specified
