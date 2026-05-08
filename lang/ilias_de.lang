@@ -79,3 +79,4 @@ config.passwordList.upload.comparisonType.contains.info#:#Ein Passwort aus der P
 passwordLists.notFound#:#Es konnten keine Passwort-Listen mit den angegebenen IDs gefunden werden.
 
 checker.failure.foundInPasswordList#:#Das von Ihnen eingegebene Passwort wurde in einer Liste kompromittierter Passwörter gefunden. Bitte wählen Sie ein anderes!
+checker.failure.empty#:#Kein Passwort angegeben

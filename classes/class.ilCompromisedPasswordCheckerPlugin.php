@@ -85,10 +85,17 @@ class ilCompromisedPasswordCheckerPlugin extends ilUserInterfaceHookPlugin
      */
     public function checkPassword(string $password): array
     {
+        $password = trim($password);
+
         $errors = [];
         $password_lists = (new PasswordListRepository())->readAll(
             ["active = 1"]
         );
+
+        if (!$password) {
+            $errors[] = $this->txt("checker.failure.empty");
+            return $errors;
+        }
 
         foreach ($password_lists as $password_list) {
             if (
@@ -122,8 +129,12 @@ class ilCompromisedPasswordCheckerPlugin extends ilUserInterfaceHookPlugin
 
             while (($compromised_password = fgets($file_stream, 4096)) !== false) {
                 $password_found = false;
-                $password = trim($password);
                 $compromised_password = trim($compromised_password);
+
+                if ($compromised_password === "") {
+                    continue;
+                }
+
                 switch ($comparison_type) {
                     case PasswordListComparisonType::EQUALS:
                         if ($password === $compromised_password) {
