@@ -42,3 +42,20 @@ if (!$ilDB->tableExists("cpc_pass_list")) {
     $ilDB->createSequence("cpc_pass_list");
 }
 ?>
+<#2>
+<?php
+use ILIAS\Plugin\CompromisedPasswordChecker\Enum\PasswordListComparisonType;
+
+if ($ilDB->tableExists("cpc_pass_list") && !$ilDB->tableColumnExists("cpc_pass_list", "comparison_type")) {
+    $ilDB->addTableColumn(
+        "cpc_pass_list",
+        "comparison_type",
+        [
+            "type" => ilDBConstants::T_TEXT,
+            "length" => 32,
+            "notnull" => true,
+            "default" => PasswordListComparisonType::EQUALS->value
+        ]
+    );
+}
+?>

@@ -10,20 +10,42 @@ config.tab.passwordList.main#:#Passwort-Listen
 config.tab.passwordList.overview#:#Übersicht
 config.tab.passwordList.upload#:#Hochladen
 
+config.general.haveibeenpwned.title#:#Abfrage der <strong>Have I Been Pwned</strong> Api
+config.general.haveibeenpwned.info#:#Zusätzlich zum Abgleich des Passworts mit den hinterlegten <a href="%s" target="_blank">Passwort-Listen</a> <br>wird ebenfalls die <a href="https://haveibeenpwned.com/" target="_blank">Have I Been Pwned</a> API abgefragt ob das Passwort dort bekannt ist.<br><br>Zur reduzierung der API anfragen werden die Passwörter dieser Anfragen in eine automatisch erstellte Passwort-Liste gespeichert.<br><br> Beachten Sie, dass beim Deaktivieren dieser Option, nachdem Passwörter in dieser automatisch erstellten Passwortliste gespeichert wurden, <br>die Passwörter auch nicht mehr gegen diese Liste geprüft werden.
+
 config.passwordList.overview.table.id#:#ID
 config.passwordList.overview.table.name#:#Name
 config.passwordList.overview.table.createdAt#:#Hochgeladen
-config.passwordList.overview.table.url#:#URL
+config.passwordList.overview.table.file#:#Datei
 config.passwordList.overview.table.active#:#Aktiv
 config.passwordList.overview.table.type#:#Typ
-config.passwordList.overview.table.actions#:#Aktionen
+config.passwordList.overview.table.comparison_type#:#Vergleichstyp
 
-config.passwordList.overview.delete#:#Löschen
-config.passwordList.overview.delete.confirm#:#Sind Sie sicher, dass Sie die folgenden Passwort-Listen löschen wollen?
-config.passwordList.overview.delete.success#:#Die folgenden Passwort-Listen wurden gelöscht: <br><ul>%s</ul>
-config.passwordList.overview.delete.failure#:#Die folgenden Passwort-Listen konnten nicht gelöscht werden: <br><ul>%s</ul>
-config.passwordList.overview.activate#:#Aktivieren
-config.passwordList.overview.deactivate#:#Deaktivieren
+config.passwordList.overview.action.delete#:#Löschen
+config.passwordList.overview.action.delete.confirm#:#Sind Sie sicher, dass Sie die folgenden Passwort-Listen löschen wollen?
+config.passwordList.overview.action.delete.success#:#Die folgenden Passwort-Listen wurden gelöscht: <br><ul>%s</ul>
+config.passwordList.overview.action.delete.failure#:#Die folgenden Passwort-Listen konnten nicht gelöscht werden: <br><ul>%s</ul>
+config.passwordList.overview.action.activate#:#Aktivieren
+config.passwordList.overview.action.deactivate#:#Deaktivieren
+
+config.passwordList.overview.action.update.passwordList.url#:#Aktualisieren
+config.passwordList.overview.action.update.passwordList.url.multi#:#Aktualisieren (URL)
+config.passwordList.overview.action.update.passwordList.url.success#:#Die folgenden Passwort-Listen wurden mit neuem Inhalt aktualisiert: <br><ul>%s</ul>
+config.passwordList.overview.action.update.passwordList.url.success.noChanges#:#Keine Passwort-Listen mussten mit neuem Inhalt aktualisiert werden.
+
+config.passwordList.overview.action.update.passwordList.file#:#Aktualisieren
+config.passwordList.overview.action.update.passwordList.file.success#:#Die Passwort-Liste mit der ID <strong>%s</strong> wurde mit neuem Inhalt aktualisiert
+config.passwordList.overview.action.update.passwordList.file.success.noChanges#:#Passwort-Liste mit der ID <strong>%s</strong> musste nicht mit neuem Inhalt aktualisiert werden.
+config.passwordList.overview.action.update.passwordList.file.error.update.name#:#Beim Aktualisieren des Dateinamens ist ein Fehler aufgetreten. Die Passwortliste wurde nicht aktualisiert!
+
+config.passwordList.overview.action.update.passwordList.manual#:#Aktualisieren
+config.passwordList.overview.action.update.passwordList.manual.success#:#Die Passwort-Listen mit der ID <strong>%s</strong> wurde mit neuem Inhalt aktualisiert
+config.passwordList.overview.action.update.passwordList.manual.success.noChanges#:#Passwort-Liste mit der ID <strong>%s</strong> musste nicht mit neuem Inhalt aktualisiert werden.
+
+config.passwordList.overview.action.update.passwordList.comparisonType#:#Vergleichstyp ändern
+config.passwordList.overview.action.update.passwordList.comparisonType.success#:#Die Passwort-Listen mit der ID <strong>%s</strong> wurde erfolgreich auf den Vergleichstyp <strong>%s</strong> geändert.
+config.passwordList.overview.action.update.passwordList.comparisonType.success.noChanges#:#Passwort-Liste mit der ID <strong>%s</strong> musste nicht aktualisiert werden.
+config.passwordList.overview.action.update.passwordList.comparisonType.error.update.comparisonType#:#Beim Aktualisieren des Vergleichstyps ist ein Fehler aufgetreten. Die Passwortliste wurde nicht aktualisiert!
 
 config.passwordList.upload.title#:#Neue Passwort-Liste hochladen
 
@@ -36,7 +58,7 @@ config.passwordList.upload.success#:#Datei erfolgreich hochladen als ID <strong>
 
 config.passwordList.upload.method#:#Methode
 config.passwordList.upload.method.url.title#:#URL
-config.passwordList.upload.method.url.info#:#Externe URL herunterladen.<br>Die URL muss eine Datei liefern die pro Zeile <strong>1</strong> Passwort enthält.<br><br>Beispiel: <span style="color: blue;">https://raw.githubusercontent.com/nixawk/fuzzdb/refs/heads/master/bruteforce/passwds/12306-top100.txt</span>
+config.passwordList.upload.method.url.info#:#Externe URL herunterladen.<br>Die URL muss eine Datei liefern die pro Zeile <strong>1</strong> Passwort enthält.<br><br>Beispiel: <span style="color: blue;">https://raw.githubusercontent.com/nixawk/fuzzdb/refs/heads/master/bruteforce/passwds/12306-top100.txt</a>
 
 config.passwordList.upload.method.file.title#:#Datei
 config.passwordList.upload.method.file.info#:#Datei mit <strong>1</strong> Passwort pro Zeile.
@@ -45,4 +67,16 @@ config.passwordList.upload.method.manual.title#:#Manuell
 config.passwordList.upload.method.manual.entries#:#Einträge
 config.passwordList.upload.method.manual.info#:#Einträge manuell hinzufügen. <strong>1</strong> Passwort pro Zeile.
 
+config.passwordList.upload.method.haveibeenpwned.title#:#HaveIBeenPwned
+
+config.passwordList.upload.comparisonType.form.title#:#Vergleichstyp ändern
+config.passwordList.upload.comparisonType.title#:#Vergleichstyp
+config.passwordList.upload.comparisonType.equals.title#:#Entspricht
+config.passwordList.upload.comparisonType.equals.info#:#Ein Passwort aus der Passwortliste entspricht <strong>exakt</strong> dem eingegebenen Passwort.
+config.passwordList.upload.comparisonType.contains.title#:#Enthält
+config.passwordList.upload.comparisonType.contains.info#:#Ein Passwort aus der Passwortliste ist <strong>enthalten</strong> im eingegebenen Passwort.
+
+passwordLists.notFound#:#Es konnten keine Passwort-Listen mit den angegebenen IDs gefunden werden.
+
 checker.failure.foundInPasswordList#:#Das von Ihnen eingegebene Passwort wurde in einer Liste kompromittierter Passwörter gefunden. Bitte wählen Sie ein anderes!
+checker.failure.empty#:#Kein Passwort angegeben

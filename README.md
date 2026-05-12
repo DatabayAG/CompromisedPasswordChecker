@@ -51,3 +51,11 @@
 5. Activate the new password-list.
 6. If a user enters a password into a password field on the plattform. The entered password will be checked against all activated password-lists.  
    If the password is found in a list. The password is denied and the user is shown an error message.
+
+## Notes
+
+- Note that passwords are stored as plain text.
+  - Since these passwords are considered "insecure" and the plugin does not act as a service for other applications to determine if a password is insecure (Like [HIBP](https://haveibeenpwned.com))   
+    and these passwords don't leave ILIAS this approach should be considered "acceptable".
+  - It may be wise in the future to secure these passwords better
+    - This would require a migration to move plain text passwords to a more secure (encrypted) approach.

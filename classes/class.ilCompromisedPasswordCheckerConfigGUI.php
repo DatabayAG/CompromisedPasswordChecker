@@ -20,9 +20,13 @@ use ILIAS\Filesystem\Stream\Streams;
 use ILIAS\FileUpload\Exception\IllegalStateException;
 use ILIAS\FileUpload\FileUpload;
 use ILIAS\HTTP\Services;
+use ILIAS\Plugin\CompromisedPasswordChecker\Enum\PasswordListComparisonType;
 use ILIAS\Plugin\CompromisedPasswordChecker\Enum\PasswordListType;
 use ILIAS\Plugin\CompromisedPasswordChecker\Enum\PluginConfigCommand;
 use ILIAS\Plugin\CompromisedPasswordChecker\Enum\PluginConfigTab;
+use ILIAS\Plugin\CompromisedPasswordChecker\Form\PasswordListComparisonTypeForm;
+use ILIAS\Plugin\CompromisedPasswordChecker\Form\PasswordListFileUploadForm;
+use ILIAS\Plugin\CompromisedPasswordChecker\Form\PasswordListManualUploadForm;
 use ILIAS\Plugin\CompromisedPasswordChecker\Form\PasswordListUploadForm;
 use ILIAS\Plugin\CompromisedPasswordChecker\Form\PluginConfigForm;
 use ILIAS\Plugin\CompromisedPasswordChecker\Model\PasswordList;
@@ -100,7 +104,7 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
 
         $plugin_config = $this->plugin->getPluginConfig();
 
-        //ToDo: save into plugin_config
+        $plugin_config->setQueryHaveibeenpwned((bool) $form->getInput("query_haveibeenpwned"));
 
         $plugin_config->save();
         $this->ui_util->sendSuccess($this->plugin->txt("general.update.success"), true);
@@ -118,22 +122,7 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
 
     public function showConfirmDeletePasswordList(): void
     {
-        $post_var = "pass_list_id";
-        $password_list_ids = $this->http->wrapper()->query()->retrieve(
-            $post_var,
-            $this->refinery->byTrying([
-                $this->refinery->kindlyTo()->listOf($this->refinery->kindlyTo()->int()),
-                $this->refinery->always([]),
-            ])
-        );
-
-        if ($password_list_ids === []) {
-            $this->ui_util->sendFailure(sprintf(
-                $this->plugin->txt("general.plugin.requiredParameterMissing"),
-                $post_var
-            ), true);
-            $this->ctrl->redirectByClass(self::class, PluginConfigCommand::SHOW_PASSWORD_LIST_OVERVIEW->value);
-        }
+        $password_lists = $this->getPasswordListsFromRequest();
 
         $confirmation = new ilConfirmationGUI();
         $confirmation->setFormAction(
@@ -143,11 +132,16 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
             )
         );
 
-        foreach ($password_list_ids as $password_list_id) {
-            $confirmation->addItem($post_var . "[]", (string) $password_list_id, (string) $password_list_id);
+        foreach ($password_lists as $password_list) {
+            $password_list_id = (string) $password_list->getId();
+            $confirmation->addItem(
+                ilCompromisedPasswordCheckerPlugin::ID . "_pass_list_id[]",
+                $password_list_id,
+                $password_list->__toString()
+            );
         }
 
-        $confirmation->setHeaderText($this->plugin->txt("config.passwordList.overview.delete.confirm"));
+        $confirmation->setHeaderText($this->plugin->txt("config.passwordList.overview.action.delete.confirm"));
         $confirmation->setConfirm(
             $this->lng->txt("confirm"),
             PluginConfigCommand::DELETE_PASSWORD_LIST->value
@@ -161,31 +155,13 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
 
     public function deletePasswordList(): void
     {
-        $post_var = "pass_list_id";
-        $password_list_ids = $this->http->wrapper()->post()->retrieve(
-            $post_var,
-            $this->refinery->byTrying([
-                $this->refinery->kindlyTo()->listOf($this->refinery->kindlyTo()->int()),
-                $this->refinery->always([]),
-            ])
-        );
-
-        if ($password_list_ids === []) {
-            $this->ui_util->sendFailure(sprintf(
-                $this->plugin->txt("general.plugin.requiredParameterMissing"),
-                $post_var
-            ), true);
-            $this->ctrl->redirectByClass(self::class, PluginConfigCommand::SHOW_PASSWORD_LIST_OVERVIEW->value);
-        }
+        $password_lists = $this->getPasswordListsFromRequest();
 
         $ids_deleted = [];
         $ids_not_deleted = [];
-        foreach ($password_list_ids as $password_list_id) {
-            $password_list = $this->password_list_repo->read($password_list_id);
-            if (!$password_list) {
-                $ids_not_deleted[] = $password_list_id;
-                continue;
-            }
+
+        foreach ($password_lists as $password_list) {
+            $password_list_id = $password_list->getId();
             $this->resource_storage->manage()->remove(
                 new ResourceIdentification($password_list->getRid()),
                 new PasswordListStakeholder()
@@ -200,14 +176,14 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
 
         if ($ids_not_deleted !== []) {
             $this->ui_util->sendFailure(sprintf(
-                $this->plugin->txt("config.passwordList.overview.delete.failure"),
+                $this->plugin->txt("config.passwordList.overview.action.delete.failure"),
                 implode("<br>", array_map(static fn(int $id): string => "<li>$id</li>", $ids_not_deleted))
             ), true);
         }
 
         if ($ids_deleted !== []) {
             $this->ui_util->sendSuccess(sprintf(
-                $this->plugin->txt("config.passwordList.overview.delete.success"),
+                $this->plugin->txt("config.passwordList.overview.action.delete.success"),
                 implode("<br>", array_map(static fn(int $id): string => "<li>$id</li>", $ids_deleted))
             ), true);
         }
@@ -217,9 +193,7 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
 
     public function activatePasswordList(): void
     {
-        $password_list = $this->getPasswordListFromQuery();
-        $password_list->setActive(true);
-        if ($this->password_list_repo->update($password_list)) {
+        if ($this->setPasswordListActive(true)) {
             $this->ui_util->sendSuccess($this->plugin->txt("general.update.success"), true);
         } else {
             $this->ui_util->sendFailure($this->plugin->txt("general.update.failed"), true);
@@ -230,9 +204,7 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
 
     public function deactivatePasswordList(): void
     {
-        $password_list = $this->getPasswordListFromQuery();
-        $password_list->setActive(false);
-        if ($this->password_list_repo->update($password_list)) {
+        if ($this->setPasswordListActive(false)) {
             $this->ui_util->sendSuccess($this->plugin->txt("general.update.success"), true);
         } else {
             $this->ui_util->sendFailure($this->plugin->txt("general.update.failed"), true);
@@ -241,32 +213,406 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
         $this->ctrl->redirectByClass(self::class, PluginConfigCommand::SHOW_PASSWORD_LIST_OVERVIEW->value);
     }
 
-    private function getPasswordListFromQuery(): PasswordList
+    private function setPasswordListActive(bool $active): bool
     {
-        $password_list_id = $this->http->wrapper()->query()->retrieve(
-            "pass_list_id",
-            $this->refinery->byTrying([
-                $this->refinery->kindlyTo()->int(),
-                $this->refinery->always(null),
-            ])
+        $success = true;
+        foreach ($this->getPasswordListsFromRequest([PasswordListType::HAVE_I_BEEN_PWNED], true) as $password_list) {
+            if (!$this->password_list_repo->update($password_list->setActive($active))) {
+                $success = false;
+            }
+        }
+
+        return $success;
+    }
+
+    public function updateUrlPasswordList(): void
+    {
+        $password_lists = $this->getPasswordListsFromRequest([PasswordListType::URL]);
+
+        $password_list_with_changes = [];
+
+        foreach ($password_lists as $password_list) {
+            try {
+                $content = $this->downloadUrlPasswordListContent($password_list->getUrl());
+            } catch (Exception $ex) {
+                $this->dic->logger()->root()->error(
+                    "Downloading url password list content failed with error: {$ex->getMessage()}"
+                );
+                continue;
+            }
+            $current_content = $password_list->getFileContent();
+
+            if ($content === $current_content) {
+                continue;
+            }
+
+
+            $password_list_with_changes[] = $password_list;
+
+            $this->resource_storage->manage()->replaceWithStream(
+                new ResourceIdentification($password_list->getRid()),
+                Streams::ofString($content),
+                new PasswordListStakeholder()
+            );
+        }
+
+        if ($password_list_with_changes === []) {
+            $this->ui_util->sendSuccess(
+                $this->plugin->txt("config.passwordList.overview.action.update.passwordList.url.success.noChanges"),
+                true
+            );
+            $this->ctrl->redirectByClass(self::class, PluginConfigCommand::SHOW_PASSWORD_LIST_OVERVIEW->value);
+        }
+
+        $this->ui_util->sendSuccess(sprintf(
+            $this->plugin->txt("config.passwordList.overview.action.update.passwordList.url.success"),
+            implode(
+                "",
+                array_map(static function (PasswordList $password_list): string {
+                    return "<li>{$password_list->__toString()}</li>";
+                }, $password_list_with_changes)
+            )
+        ), true);
+
+        $this->ctrl->redirectByClass(self::class, PluginConfigCommand::SHOW_PASSWORD_LIST_OVERVIEW->value);
+    }
+
+    public function showUpdateFilePasswordList(?PasswordListFileUploadForm $form = null): void
+    {
+        $this->injectTabs(PluginConfigTab::PASSWORD_LIST, PluginConfigTab::SUB_PASSWORD_LIST_OVERVIEW);
+
+        $password_lists = $this->getPasswordListsFromRequest([PasswordListType::FILE]);
+
+        if ($password_lists === []) {
+            $this->ui_util->sendFailure($this->plugin->txt("passwordLists.notFound"), true);
+            $this->ctrl->redirectByClass(self::class, PluginConfigCommand::SHOW_PASSWORD_LIST_OVERVIEW->value);
+        }
+
+        $password_list = current($password_lists);
+
+        if (!$form) {
+            $this->ctrl->setParameterByClass(
+                self::class,
+                ilCompromisedPasswordCheckerPlugin::ID . "_pass_list_id",
+                $password_list->getId()
+            );
+            $form = new PasswordListFileUploadForm();
+        }
+
+        $this->main_tpl->setContent($form->getHTML());
+    }
+
+    public function saveUpdateFilePasswordList(): void
+    {
+        $password_lists = $this->getPasswordListsFromRequest([PasswordListType::FILE]);
+
+        if ($password_lists === []) {
+            $this->ui_util->sendFailure($this->plugin->txt("passwordLists.notFound"), true);
+            $this->ctrl->redirectByClass(self::class, PluginConfigCommand::SHOW_PASSWORD_LIST_OVERVIEW->value);
+        }
+
+        $password_list = current($password_lists);
+
+        $form = new PasswordListFileUploadForm();
+        if (!$form->checkInput()) {
+            $this->ui_util->sendFailure($this->plugin->txt("general.update.failed"));
+            $form->setValuesByPost();
+            $this->showUpdateFilePasswordList($form);
+            return;
+        }
+
+        $form->setValuesByPost();
+
+        $file_info = $this->retrieveFilePasswordListContent($form->getInput("file"));
+        $file_name = $file_info["file_name"];
+        $content = $file_info["content"];
+
+        $current_content = $password_list->getFileContent();
+
+        if ($content === $current_content) {
+            $this->ui_util->sendSuccess(
+                sprintf(
+                    $this->plugin->txt("config.passwordList.overview.action.update.passwordList.file.success.noChanges"),
+                    $password_list->getId()
+                ),
+                true
+            );
+            $this->ctrl->redirectByClass(self::class, PluginConfigCommand::SHOW_PASSWORD_LIST_OVERVIEW->value);
+        }
+
+        if ($password_list->getName() !== $file_name) {
+            $password_list->setName($file_name);
+
+            if (!$this->password_list_repo->update($password_list)) {
+                $this->ui_util->sendFailure(
+                    $this->plugin->txt("config.passwordList.overview.action.update.passwordList.file.error.update.name"),
+                    true
+                );
+                $form->setValuesByPost();
+                $this->showUpdateFilePasswordList($form);
+                return;
+            }
+        }
+
+        $this->resource_storage->manage()->replaceWithStream(
+            new ResourceIdentification($password_list->getRid()),
+            Streams::ofString($content),
+            new PasswordListStakeholder()
         );
 
-        if ($password_list_id === null) {
-            $this->ui_util->sendFailure(sprintf(
-                $this->plugin->txt("general.plugin.requiredParameterMissing"),
-                "pass_list_id"
+        $this->ui_util->sendSuccess(sprintf(
+            $this->plugin->txt("config.passwordList.overview.action.update.passwordList.file.success"),
+            $password_list->getId()
+        ), true);
+        $this->ctrl->redirectByClass(self::class, PluginConfigCommand::SHOW_PASSWORD_LIST_OVERVIEW->value);
+    }
+
+    public function showUpdateManualPasswordList(?PasswordListManualUploadForm $form = null): void
+    {
+        $this->injectTabs(PluginConfigTab::PASSWORD_LIST, PluginConfigTab::SUB_PASSWORD_LIST_OVERVIEW);
+
+        $password_lists = $this->getPasswordListsFromRequest([PasswordListType::MANUAL]);
+
+        if ($password_lists === []) {
+            $this->ui_util->sendFailure($this->plugin->txt("passwordLists.notFound"), true);
+            $this->ctrl->redirectByClass(self::class, PluginConfigCommand::SHOW_PASSWORD_LIST_OVERVIEW->value);
+        }
+
+        $password_list = current($password_lists);
+
+        if (!$form) {
+            $this->ctrl->setParameterByClass(
+                self::class,
+                ilCompromisedPasswordCheckerPlugin::ID . "_pass_list_id",
+                $password_list->getId()
+            );
+            $form = new PasswordListManualUploadForm();
+
+            $form->setValuesByArray([
+                "entries" => $password_list->getFileContent()
+            ], true);
+        }
+
+        $this->main_tpl->setContent($form->getHTML());
+    }
+
+    public function saveUpdateManualPasswordList(): void
+    {
+        $password_lists = $this->getPasswordListsFromRequest([PasswordListType::MANUAL]);
+
+        if ($password_lists === []) {
+            $this->ui_util->sendFailure($this->plugin->txt("passwordLists.notFound"), true);
+            $this->ctrl->redirectByClass(self::class, PluginConfigCommand::SHOW_PASSWORD_LIST_OVERVIEW->value);
+        }
+
+        $password_list = current($password_lists);
+
+        $form = new PasswordListManualUploadForm();
+        if (!$form->checkInput()) {
+            $this->ui_util->sendFailure($this->plugin->txt("general.update.failed"));
+            $form->setValuesByPost();
+            $this->showUpdateManualPasswordList($form);
+            return;
+        }
+
+        $form->setValuesByPost();
+
+        $content = $form->getInput("entries");
+
+        $content = mb_convert_encoding($content, "UTF-8", mb_detect_encoding($content));
+
+        if (!is_string($content)) {
+            $this->ui_util->sendFailure($this->plugin->txt("config.passwordList.upload.failure.invalidContentType"), true);
+            $this->showUpdateManualPasswordList($form);
+            return;
+        }
+
+        if ($content === "") {
+            $this->ui_util->sendFailure($this->plugin->txt("config.passwordList.upload.failure.empty"), true);
+            $this->showUpdateManualPasswordList($form);
+            return;
+        }
+
+        $content = str_replace("\r\n", "\n", $content);
+
+        $current_content = $password_list->getFileContent();
+
+        if ($content === $current_content) {
+            $this->ui_util->sendSuccess(
+                sprintf(
+                    $this->plugin->txt("config.passwordList.overview.action.update.passwordList.manual.success.noChanges"),
+                    $password_list->getId()
+                ),
+                true
+            );
+            $this->ctrl->redirectByClass(self::class, PluginConfigCommand::SHOW_PASSWORD_LIST_OVERVIEW->value);
+        }
+
+        $this->resource_storage->manage()->replaceWithStream(
+            new ResourceIdentification($password_list->getRid()),
+            Streams::ofString($content),
+            new PasswordListStakeholder()
+        );
+
+        $this->ui_util->sendSuccess(sprintf(
+            $this->plugin->txt("config.passwordList.overview.action.update.passwordList.file.success"),
+            $password_list->getId()
+        ), true);
+        $this->ctrl->redirectByClass(self::class, PluginConfigCommand::SHOW_PASSWORD_LIST_OVERVIEW->value);
+    }
+
+    public function showUpdatePasswordListComparisonType(?PasswordListComparisonTypeForm $form = null): void
+    {
+        $this->injectTabs(PluginConfigTab::PASSWORD_LIST, PluginConfigTab::SUB_PASSWORD_LIST_OVERVIEW);
+
+        $password_lists = $this->getPasswordListsFromRequest([PasswordListType::HAVE_I_BEEN_PWNED], true);
+
+        if ($password_lists === []) {
+            $this->ui_util->sendFailure($this->plugin->txt("passwordLists.notFound"), true);
+            $this->ctrl->redirectByClass(self::class, PluginConfigCommand::SHOW_PASSWORD_LIST_OVERVIEW->value);
+        }
+
+        $password_list = current($password_lists);
+
+        if (!$form) {
+            $this->ctrl->setParameterByClass(
+                self::class,
+                ilCompromisedPasswordCheckerPlugin::ID . "_pass_list_id",
+                $password_list->getId()
+            );
+            $form = new PasswordListComparisonTypeForm();
+
+            $form->setValuesByArray([
+                "comparison_type" => $password_list->getComparisonType()->value
+            ], true);
+        }
+
+        $this->main_tpl->setContent($form->getHTML());
+    }
+
+    public function saveUpdatePasswordListComparisonType(): void
+    {
+        $password_lists = $this->getPasswordListsFromRequest([PasswordListType::HAVE_I_BEEN_PWNED], true);
+
+        if ($password_lists === []) {
+            $this->ui_util->sendFailure($this->plugin->txt("passwordLists.notFound"), true);
+            $this->ctrl->redirectByClass(self::class, PluginConfigCommand::SHOW_PASSWORD_LIST_OVERVIEW->value);
+        }
+
+        $password_list = current($password_lists);
+
+        $form = new PasswordListComparisonTypeForm();
+        if (!$form->checkInput()) {
+            $this->ui_util->sendFailure($this->plugin->txt("general.update.failed"));
+            $form->setValuesByPost();
+            $this->showUpdatePasswordListComparisonType($form);
+            return;
+        }
+
+        $form->setValuesByPost();
+
+        $comparison_type = PasswordListComparisonType::tryFrom($form->getInput("comparison_type")) ?? PasswordListComparisonType::EQUALS;
+
+        if ($password_list->getComparisonType() === $comparison_type) {
+            $this->ui_util->sendSuccess(sprintf(
+                $this->plugin->txt("config.passwordList.overview.action.update.passwordList.comparisonType.success.noChanges"),
+                $password_list->getId(),
             ), true);
             $this->ctrl->redirectByClass(self::class, PluginConfigCommand::SHOW_PASSWORD_LIST_OVERVIEW->value);
         }
 
-        $password_list = $this->password_list_repo->read($password_list_id);
+        $password_list->setComparisonType($comparison_type);
 
-        if (!$password_list) {
-            $this->ui_util->sendFailure($this->plugin->txt("general.update.failed"), true);
+        if (!$this->password_list_repo->update($password_list)) {
+            $this->ui_util->sendFailure(
+                $this->plugin->txt("config.passwordList.overview.action.update.passwordList.comparisonType.error.update.comparisonType"),
+                true
+            );
+            $form->setValuesByPost();
+            $this->showUpdatePasswordListComparisonType($form);
+            return;
+        }
+
+        $this->ui_util->sendSuccess(sprintf(
+            $this->plugin->txt("config.passwordList.overview.action.update.passwordList.comparisonType.success"),
+            $password_list->getId(),
+            $this->plugin->txt($password_list->getComparisonType()->toTitleTranslationKey())
+        ), true);
+        $this->ctrl->redirectByClass(self::class, PluginConfigCommand::SHOW_PASSWORD_LIST_OVERVIEW->value);
+    }
+
+    /**
+     * @param list<PasswordListType> $filter_by_type
+     * @return list<PasswordList>
+     * @throws ilCtrlException
+     */
+    private function getPasswordListsFromRequest(array $filter_by_type = [], bool $negate_filter_by_type = false): array
+    {
+        $password_lists = [];
+
+        $all_objects = $this->http->wrapper()->query()->retrieve(
+            ilCompromisedPasswordCheckerPlugin::ID . "_pass_list_id",
+            $this->refinery->byTrying([
+                $this->refinery->custom()->transformation(function (array|string|null $value): bool {
+                    if (is_string($value)) {
+                        $value = [$value];
+                    }
+
+                    if (!$value) {
+                        return false;
+                    }
+                    return current($value) === 'ALL_OBJECTS';
+                })
+            ])
+        );
+
+        if ($all_objects) {
+            $password_lists = $this->password_list_repo->readAll();
+            $password_list_ids = array_map(static fn(PasswordList $password_list): int => $password_list->getId(), $password_lists);
+        } else {
+            $password_list_ids = $this->http->wrapper()->query()->retrieve(
+                ilCompromisedPasswordCheckerPlugin::ID . "_pass_list_id",
+                $this->refinery->byTrying([
+                    $this->refinery->kindlyTo()->listOf($this->refinery->kindlyTo()->int()),
+                    $this->refinery->always([])
+                ])
+            );
+
+            if ($password_list_ids === []) {
+                $password_list_ids = $this->http->wrapper()->post()->retrieve(
+                    ilCompromisedPasswordCheckerPlugin::ID . "_pass_list_id",
+                    $this->refinery->byTrying([
+                        $this->refinery->kindlyTo()->listOf($this->refinery->kindlyTo()->int()),
+                        $this->refinery->always([])
+                    ])
+                );
+            }
+        }
+
+        if ($password_list_ids === []) {
+            $this->ui_util->sendFailure($this->plugin->txt("passwordLists.notFound"), true);
             $this->ctrl->redirectByClass(self::class, PluginConfigCommand::SHOW_PASSWORD_LIST_OVERVIEW->value);
         }
 
-        return $password_list;
+        if ($password_lists === []) {
+            $password_lists = $this->password_list_repo->readByIds($password_list_ids);
+        }
+
+        if ($password_lists === []) {
+            $this->ui_util->sendFailure($this->plugin->txt("passwordLists.notFound"), true);
+            $this->ctrl->redirectByClass(self::class, PluginConfigCommand::SHOW_PASSWORD_LIST_OVERVIEW->value);
+        }
+
+        if ($filter_by_type !== []) {
+            return array_filter(
+                $password_lists,
+                static fn(PasswordList $password_list): bool => $negate_filter_by_type
+                    ? !in_array($password_list->getType(), $filter_by_type, true)
+                    : in_array($password_list->getType(), $filter_by_type, true)
+            );
+        }
+
+        return $password_lists;
     }
 
     public function showPasswordListUpload(?PasswordListUploadForm $form = null): void
@@ -294,50 +640,16 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
         $form->setValuesByPost();
 
         $method = PasswordListType::from($form->getInput("method"));
+        $comparison_method = PasswordListComparisonType::tryFrom($form->getInput("comparison_type"))
+            ?? PasswordListComparisonType::EQUALS;
 
         $password_list = null;
         switch ($method) {
             case PasswordListType::URL:
-                $url = $form->getInput("url");
+                $url = trim($form->getInput("url"));
 
                 try {
-                    $curl = new ilCurlConnection($url);
-                    $curl->init();
-                    $curl->setOpt(CURLOPT_RETURNTRANSFER, true);
-                    $content = $curl->exec();
-                    $response_data = $curl->getInfo();
-
-                    $status_code = $response_data["http_code"];
-
-                    if ($status_code !== 200) {
-                        $error_message = $this->plugin->txt("config.passwordList.upload.failure.code.$status_code");
-                        if (str_starts_with($error_message, "-ui_uihk_")) {
-                            $error_message = $this->plugin->txt("config.passwordList.upload.failure");
-                        }
-                        $this->ui_util->sendFailure($error_message, true);
-                        $this->showPasswordListUpload($form);
-                        return;
-                    }
-
-                    $content = mb_convert_encoding($content, "UTF-8", mb_detect_encoding($content));
-
-                    if ($content === false) {
-                        $this->ui_util->sendFailure(
-                            $this->plugin->txt("config.passwordList.upload.failure.invalidContentType"),
-                            true
-                        );
-                        $this->showPasswordListUpload($form);
-                        return;
-                    }
-
-                    if ($content === "") {
-                        $this->ui_util->sendFailure($this->plugin->txt("config.passwordList.upload.failure.empty"), true);
-                        $this->showPasswordListUpload($form);
-                        return;
-                    }
-
-                    $content = str_replace("\r\n", "\n", $content);
-
+                    $content = $this->downloadUrlPasswordListContent($url);
 
                     $rid = $this->resource_storage->manage()->stream(
                         Streams::ofString($content),
@@ -350,54 +662,57 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
                         $rid->serialize(),
                         false,
                         PasswordListType::URL,
+                        $comparison_method,
                         $url
                     );
-                } catch (ilCurlConnectionException) {
-                    $this->ui_util->sendFailure($this->plugin->txt("config.passwordList.upload.failure"), true);
+                } catch (Exception $ex) {
+                    $this->ui_util->sendFailure($ex->getMessage(), true);
                     $this->showPasswordListUpload($form);
                     return;
                 }
 
                 break;
             case PasswordListType::FILE:
-                $upload_result = null;
-                $file_data = $form->getInput("file");
-                if ($this->upload->hasUploads() && $file_data["error"] === 0) {
-                    try {
-                        if (!$this->upload->hasBeenProcessed()) {
-                            $this->upload->process();
-                        }
-                        $upload_result = $this->upload->getResults()[$file_data["tmp_name"]] ?? null;
-                    } catch (IllegalStateException) {
-                        $this->ui_util->sendFailure($this->plugin->txt("config.passwordList.upload.failure"), true);
-                        $this->showPasswordListUpload($form);
-                        return;
-                    }
+                try {
+                    $file_info = $this->retrieveFilePasswordListContent($form->getInput("file"));
+                } catch (Exception $ex) {
+                    $this->ui_util->sendFailure($ex->getMessage(), true);
+                    $this->showPasswordListUpload($form);
+                    return;
                 }
 
-                if ($upload_result && $upload_result->isOK()) {
-                    $content = file_get_contents($upload_result->getPath());
-                    $content = str_replace("\r\n", "\n", $content);
+                $rid = $this->resource_storage->manage()->stream(
+                    Streams::ofString($file_info["content"]),
+                    new PasswordListStakeholder()
+                );
 
-                    $rid = $this->resource_storage->manage()->stream(
-                        Streams::ofString($content),
-                        new PasswordListStakeholder()
-                    );
-
-                    $password_list = new PasswordList(
-                        $upload_result->getName(),
-                        new DateTime(),
-                        $rid->serialize(),
-                        false,
-                        PasswordListType::FILE,
-                        null
-                    );
-                    break;
-                }
-
+                $password_list = new PasswordList(
+                    $file_info["file_name"],
+                    new DateTime(),
+                    $rid->serialize(),
+                    false,
+                    PasswordListType::FILE,
+                    $comparison_method,
+                    null
+                );
                 break;
             case PasswordListType::MANUAL:
                 $content = $form->getInput("entries");
+
+                $content = mb_convert_encoding($content, "UTF-8", mb_detect_encoding($content));
+
+                if (!is_string($content)) {
+                    $this->ui_util->sendFailure($this->plugin->txt("config.passwordList.upload.failure.invalidContentType"), true);
+                    $this->showPasswordListUpload($form);
+                    return;
+                }
+
+                if ($content === "") {
+                    $this->ui_util->sendFailure($this->plugin->txt("config.passwordList.upload.failure.empty"), true);
+                    $this->showPasswordListUpload($form);
+                    return;
+                }
+
                 $content = str_replace("\r\n", "\n", $content);
 
                 $rid = $this->resource_storage->manage()->stream(
@@ -411,6 +726,7 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
                     $rid->serialize(),
                     false,
                     PasswordListType::MANUAL,
+                    $comparison_method,
                     null
                 );
                 break;
@@ -437,6 +753,94 @@ class ilCompromisedPasswordCheckerConfigGUI extends ilPluginConfigGUI
             $password_list->getId()
         ), true);
         $this->ctrl->redirectByClass(self::class, PluginConfigCommand::SHOW_PASSWORD_LIST_OVERVIEW->value);
+    }
+
+    /**
+     * @throws Exception
+     */
+    public function downloadUrlPasswordListContent(string $url): string
+    {
+        $url = trim($url);
+
+        try {
+            $curl = new ilCurlConnection($url);
+            $curl->init();
+            $curl->setOpt(CURLOPT_RETURNTRANSFER, true);
+            $content = $curl->exec();
+            $response_data = $curl->getInfo();
+
+            $status_code = $response_data["http_code"];
+
+            if ($status_code !== 200) {
+                $error_message = $this->plugin->txt("config.passwordList.upload.failure.code.$status_code");
+                if (str_starts_with($error_message, "-ui_uihk_")) {
+                    $error_message = $this->plugin->txt("config.passwordList.upload.failure");
+                }
+                throw new Exception($error_message);
+            }
+
+            $content = mb_convert_encoding($content, "UTF-8", mb_detect_encoding($content));
+
+            if (!is_string($content)) {
+                throw new Exception($this->plugin->txt("config.passwordList.upload.failure.invalidContentType"));
+            }
+
+            if ($content === "") {
+                throw new Exception($this->plugin->txt("config.passwordList.upload.failure.empty"));
+            }
+
+            return str_replace("\r\n", "\n", $content);
+        } catch (ilCurlConnectionException) {
+            throw new Exception($this->plugin->txt("config.passwordList.upload.failure"));
+        }
+    }
+
+    /**
+     * @throws Exception
+     * @return array{file_name: string, content: string}
+     * @param array{
+     *     name: string,
+     *     full_path: string,
+     *     type: string,
+     *     tmp_name: string,
+     *     error: int,
+     *     size: int
+     * } $file_data
+     */
+    public function retrieveFilePasswordListContent(array $file_data): array
+    {
+        $upload_result = null;
+        if ($this->upload->hasUploads() && $file_data["error"] === 0) {
+            try {
+                if (!$this->upload->hasBeenProcessed()) {
+                    $this->upload->process();
+                }
+                $upload_result = $this->upload->getResults()[$file_data["tmp_name"]] ?? null;
+            } catch (IllegalStateException) {
+                throw new Exception($this->plugin->txt("config.passwordList.upload.failure"));
+            }
+        }
+
+        if ($upload_result && $upload_result->isOK()) {
+            $content = file_get_contents($upload_result->getPath());
+
+            $content = mb_convert_encoding($content, "UTF-8", mb_detect_encoding($content));
+
+            if (!is_string($content)) {
+                throw new Exception($this->plugin->txt("config.passwordList.upload.failure.invalidContentType"));
+            }
+
+            if ($content === "") {
+                throw new Exception($this->plugin->txt("config.passwordList.upload.failure.empty"));
+            }
+
+            return [
+                "file_name" => $upload_result->getName(),
+                "content" => str_replace("\r\n", "\n", $content)
+            ];
+        }
+
+        throw new Exception($this->plugin->txt("config.passwordList.upload.failure"));
     }
 
     public function injectTabs(?PluginConfigTab $tab_id = null, ?PluginConfigTab $sub_tab_id = null): void

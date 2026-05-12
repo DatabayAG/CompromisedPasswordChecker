@@ -21,20 +21,23 @@ declare(strict_types=1);
 namespace ILIAS\Plugin\CompromisedPasswordChecker\Model;
 
 use DateTime;
+use ILIAS\Plugin\CompromisedPasswordChecker\Enum\PasswordListComparisonType;
 use ILIAS\Plugin\CompromisedPasswordChecker\Enum\PasswordListType;
+use ILIAS\ResourceStorage\Identification\ResourceIdentification;
 
-class PasswordList
+class PasswordList implements \Stringable
 {
     private int $id;
-
+    private string $content = "";
 
     public function __construct(
-        private readonly string $name,
+        private string $name,
         private readonly DateTime $created_at,
         private readonly string $rid,
         private bool $active,
         private readonly PasswordListType $type,
-        private readonly ?string $url = null
+        private PasswordListComparisonType $comparison_type,
+        private readonly ?string $url = null,
     ) {
     }
 
@@ -43,7 +46,7 @@ class PasswordList
         return $this->id;
     }
 
-    public function setId(int $id): PasswordList
+    public function setId(int $id): self
     {
         $this->id = $id;
         return $this;
@@ -52,6 +55,12 @@ class PasswordList
     public function getName(): string
     {
         return $this->name;
+    }
+
+    public function setName(string $name): self
+    {
+        $this->name = $name;
+        return $this;
     }
 
     public function getCreatedAt(): DateTime
@@ -69,7 +78,7 @@ class PasswordList
         return $this->active;
     }
 
-    public function setActive(bool $active): PasswordList
+    public function setActive(bool $active): self
     {
         $this->active = $active;
         return $this;
@@ -80,8 +89,39 @@ class PasswordList
         return $this->type;
     }
 
+    public function getComparisonType(): PasswordListComparisonType
+    {
+        return $this->comparison_type;
+    }
+
+    public function setComparisonType(PasswordListComparisonType $comparison_type): self
+    {
+        $this->comparison_type = $comparison_type;
+        return $this;
+    }
+
     public function getUrl(): ?string
     {
         return $this->url;
+    }
+
+    public function getFileContent(): string
+    {
+        if (!$this->content) {
+            global $DIC;
+
+            $this->content = $DIC->resourceStorage()
+                ->consume()
+                ->stream(new ResourceIdentification($this->getRid()))
+                ->getStream()
+                ->getContents();
+        }
+
+        return $this->content;
+    }
+
+    public function __toString(): string
+    {
+        return "{$this->getId()} | {$this->getName()} | {$this->getType()->value} | {$this->getComparisonType()->value}";
     }
 }

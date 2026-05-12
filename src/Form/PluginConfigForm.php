@@ -17,6 +17,7 @@ declare(strict_types=1);
 
 namespace ILIAS\Plugin\CompromisedPasswordChecker\Form;
 
+use ilCheckboxInputGUI;
 use ilCompromisedPasswordCheckerConfigGUI;
 use ilCompromisedPasswordCheckerPlugin;
 use ilGlobalTemplateInterface;
@@ -46,7 +47,20 @@ class PluginConfigForm extends ilPropertyFormGUI
         $this->setId("{$this->plugin->getId()}_plugin_config_form");
         $this->setTitle($this->plugin->txt("general.plugin.settings"));
 
-        //ToDo: add config fields
+        $query_haveibeenpwned = new ilCheckboxInputGUI(
+            $this->plugin->txt("config.general.haveibeenpwned.title"),
+            "query_haveibeenpwned",
+        );
+        $query_haveibeenpwned->setInfo(
+            sprintf(
+                $this->plugin->txt("config.general.haveibeenpwned.info"),
+                $this->ctrl->getLinkTargetByClass(
+                    ilCompromisedPasswordCheckerConfigGUI::class,
+                    PluginConfigCommand::SHOW_PASSWORD_LIST_OVERVIEW->value,
+                )
+            )
+        );
+        $this->addItem($query_haveibeenpwned);
 
         $this->addCommandButton(PluginConfigCommand::SAVE_SETTINGS->value, $this->lng->txt("save"));
     }
